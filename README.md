@@ -2,7 +2,7 @@
 
 Plataforma para profesionales y pequeños negocios: una **app móvil** para gestionar clientes, subir trabajos y responder mensajes, y una **web pública** con el portfolio de cada negocio y formas de contacto (formulario y chat en directo).
 
-> **Estado:** Fase 1 completada (monorepo, base de datos con RLS, datos de demostración y autenticación en la app).
+> **Estado:** Fases 1 y 2 completadas (monorepo, base de datos con RLS, autenticación en la app, web pública con portfolio y formulario de contacto).
 > Las secciones marcadas con 🔜 se completan en las fases siguientes.
 
 ---
@@ -14,11 +14,14 @@ Plataforma para profesionales y pequeños negocios: una **app móvil** para gest
 3. [Instalación](#instalación)
 4. [Supabase](#supabase)
 5. [App móvil (Expo)](#app-móvil-expo)
-6. [Datos de demostración](#datos-de-demostración)
-7. [Calidad: lint, tipos y tests](#calidad-lint-tipos-y-tests)
-8. [Identidad visual](#identidad-visual)
-9. [Seguridad y claves](#seguridad-y-claves)
-10. [Próximas fases](#próximas-fases)
+6. [Web pública (Next.js)](#web-pública-nextjs)
+7. [Edge Functions](#edge-functions)
+8. [Desplegar la web en Vercel](#desplegar-la-web-en-vercel)
+9. [Datos de demostración](#datos-de-demostración)
+10. [Calidad: lint, tipos y tests](#calidad-lint-tipos-y-tests)
+11. [Identidad visual](#identidad-visual)
+12. [Seguridad y claves](#seguridad-y-claves)
+13. [Próximas fases](#próximas-fases)
 
 ---
 
@@ -28,14 +31,15 @@ Plataforma para profesionales y pequeños negocios: una **app móvil** para gest
 komadeck/
 ├─ apps/
 │  ├─ mobile/            App Expo (React Native + Expo Router) para el empresario
-│  └─ web/               🔜 Web pública Next.js (Fase 2)
+│  └─ web/               Web pública Next.js 16 (directorio, portfolio, contacto, SEO)
 ├─ packages/
 │  └─ shared/            Tokens de diseño, logo, esquemas Zod, tipos y cliente de Supabase
 ├─ supabase/
 │  ├─ migrations/        Tablas, RLS, Storage y Realtime
 │  ├─ seed.sql           2 negocios de DEMOSTRACIÓN
 │  ├─ tests/             Tests de RLS (Postgres embebido con PGlite)
-│  └─ functions/         🔜 Edge Functions (Fases 2–5)
+│  ├─ functions/         Edge Functions (Deno): contact-submit (+ las de las fases 4 y 5)
+│  └─ scripts/           sync-shared: copia los esquemas Zod de packages/shared a las funciones
 ├─ turbo.json            Orquestación de tareas (Turborepo)
 └─ pnpm-workspace.yaml
 ```
@@ -133,6 +137,92 @@ Escanea el QR con **Expo Go** (Android) o con la cámara (iOS).
 4. **Inicio de sesión con un usuario demo** (ver abajo): entras directamente a las pestañas, con el aviso de "negocio de demostración".
 5. **Recuperar contraseña:** en local el email llega a Inbucket (http://127.0.0.1:54324).
 
+## Web pública (Next.js)
+
+```bash
+cp apps/web/.env.example apps/web/.env.local   # URL y anon key de Supabase + URL del sitio
+pnpm --filter @komadeck/web dev                # http://localhost:3000
+```
+
+**Sin Supabase:** para ver la web con los datos de demostración sin levantar nada más:
+
+```bash
+KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
+```
+
+(El formulario no enviará nada en este modo, porque no hay Edge Function.)
+
+### Páginas
+
+| Ruta                          | Qué es                                                                                                                                                |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                           | Directorio con buscador (ignora tildes), filtros por sector y ciudad, y paginación                                                                    |
+| `/[slug]`                     | Página del profesional: portada, trabajos, "Sobre…", formulario de contacto                                                                           |
+| `/[slug]/trabajos/[trabajo]`  | Detalle con galería y lightbox (teclado: ← → Esc)                                                                                                     |
+| `/privacidad`, `/aviso-legal` | Plantillas RGPD/LSSI: **rellena tus datos** en `apps/web/src/config/legal.ts` (o variables `NEXT_PUBLIC_LEGAL_*`) y haz que las revise un profesional |
+| `/sitemap.xml`, `/robots.txt` | Generados automáticamente (los negocios demo no se incluyen)                                                                                          |
+
+### Rendimiento y SEO
+
+- Cada página de negocio y de trabajo se genera la primera vez que alguien la visita y queda en caché (ISR). Se refresca cada hora o al momento con `/api/revalidate`.
+- `next/image` sirve AVIF/WebP del tamaño justo, con dimensiones reservadas para que la página no salte al cargar.
+- Metadatos por página: título, descripción, canonical, Open Graph y Twitter.
+  - Al compartir un **trabajo**, se ve su foto real.
+  - Al compartir un **negocio** o la portada, se ve una tarjeta generada con la marca.
+- Datos estructurados JSON-LD: `LocalBusiness` y `CreativeWork`.
+- Fuentes autoalojadas: no hay peticiones a Google Fonts.
+- Los negocios de demostración llevan `noindex`.
+
+### Revalidación al momento
+
+`POST /api/revalidate` admite dos formas de autenticarse:
+
+- **Desde la app** (Fase 3): `Authorization: Bearer <token de sesión>`. Solo revalida el negocio de ese usuario.
+- **Desde un webhook o script:** cabecera `x-revalidate-secret: <REVALIDATE_SECRET>` y cuerpo `{"tags": ["business:mi-slug", "directory"]}`.
+
+## Edge Functions
+
+### contact-submit (formulario de la web)
+
+1. Comprueba el origen (CORS con `ALLOWED_ORIGINS`) y el tamaño de la petición.
+2. **Antispam:** campo trampa y tiempo mínimo de relleno (2,5 s). Si parece un bot, responde "ok" sin guardar nada.
+3. Valida con el mismo esquema Zod que la web (`contactFormSchema`).
+4. **Límite de envíos:** 5 por hora e IP, 3 por hora y email en cada negocio, y 100 al día por negocio. Las IP y los emails se guardan cifrados con hash.
+5. Llama a `submit_contact` (SQL), que crea o vincula el cliente por email, reutiliza su conversación de correo y guarda el mensaje.
+
+### Probar en local
+
+```bash
+cp supabase/functions/.env.example supabase/functions/.env
+pnpm dlx supabase functions serve --env-file supabase/functions/.env
+```
+
+Con eso, el formulario de la web local envía a `http://127.0.0.1:54321/functions/v1/contact-submit`.
+
+### Desplegar
+
+```bash
+pnpm dlx supabase secrets set ALLOWED_ORIGINS=https://tu-dominio.com
+```
+
+```bash
+pnpm dlx supabase functions deploy contact-submit --no-verify-jwt
+```
+
+> Los esquemas de `packages/shared` se copian a `supabase/functions/_shared/komadeck` (Deno exige extensiones `.ts`). Si cambias un esquema, ejecuta `pnpm --filter @komadeck/db sync:shared`. Un test falla si la copia se queda desactualizada.
+
+## Desplegar la web en Vercel
+
+1. En https://vercel.com → **Add New → Project** → importa el repositorio.
+2. **Root Directory:** `apps/web`. Vercel detecta Next.js y pnpm. Deja el comando de build por defecto; Turborepo compila `packages/shared` solo.
+3. **Environment Variables:**
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SITE_URL`: tu dominio, por ejemplo `https://komadeck.app`
+   - `REVALIDATE_SECRET`: genera uno con `openssl rand -hex 32`
+   - Opcional: `NEXT_PUBLIC_LEGAL_OWNER`, `NEXT_PUBLIC_LEGAL_TAX_ID`, `NEXT_PUBLIC_LEGAL_ADDRESS`, `NEXT_PUBLIC_LEGAL_EMAIL`
+4. Deploy. Después añade tu dominio a `ALLOWED_ORIGINS` de las Edge Functions y a las **Redirect URLs** de Supabase.
+
 ## Datos de demostración
 
 `supabase/seed.sql` crea **2 negocios ficticios**, marcados con `is_demo = true` y "(demo)" en el nombre:
@@ -142,7 +232,7 @@ Escanea el QR con **Expo Go** (Android) o con la cámara (iOS).
 | Estudio Lumen (demo), interiorismo en Valencia | `estudio-lumen-demo` | `lumen@demo.komadeck.app` | `demo-komadeck-2026` |
 | Taller Roble (demo), carpintería en Bilbao     | `taller-roble-demo`  | `roble@demo.komadeck.app` | `demo-komadeck-2026` |
 
-Incluyen trabajos (uno en borrador), clientes en distintos estados, conversaciones de chat y correo, y publicaciones en redes con estados _publicado_, _error_ y _pendiente_. **No cargues el seed en producción.**
+Las imágenes de demostración son ilustraciones con el sello "DEMO", generadas por `apps/web/scripts/generate-demo-images.mjs` y servidas desde `apps/web/public/demo/`. Incluyen trabajos (uno en borrador), clientes en distintos estados, conversaciones de chat y correo, y publicaciones en redes con estados _publicado_, _error_ y _pendiente_. **No cargues el seed en producción.**
 
 ## Calidad: lint, tipos y tests
 
@@ -157,7 +247,7 @@ pnpm format         # formatea con Prettier
 | `supabase`        | **RLS real:** ejecuta las migraciones y el seed en un Postgres embebido (PGlite) que simula Supabase, y comprueba qué puede ver y hacer el público, cada empresario y cada visitante del chat |
 | `apps/mobile`     | Lógica del asistente de alta, traducción de errores y pantalla de inicio de sesión                                                                                                            |
 
-GitHub Actions ejecuta `pnpm check` en cada push (`.github/workflows/ci.yml`).
+GitHub Actions ejecuta `pnpm check`, `deno check` de las funciones y los e2e en cada push (`.github/workflows/ci.yml`).
 
 ## Identidad visual
 
@@ -182,7 +272,6 @@ Los tokens viven en `packages/shared/src/tokens` y los usan la app y la web. Son
 
 ## Próximas fases
 
-- 🔜 **Fase 2:** web pública (directorio, página de cada negocio, lightbox, formulario de contacto con antispam, SEO, Open Graph, sitemap) y despliegue en Vercel.
 - 🔜 **Fase 3:** app con trabajos (cámara/galería, compresión, subida) y clientes.
 - 🔜 **Fase 4:** chat en tiempo real, correo con Resend y notificaciones push.
 - 🔜 **Fase 5:** Claude (textos y respuestas sugeridas) y publicación en redes con Make (`MAKE_SETUP.md`), además de EAS Build.

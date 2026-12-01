@@ -14,6 +14,24 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm check
+      - name: Edge Functions (deno check)
+        run: pnpm --filter @komadeck/db check:functions
+
+  e2e-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @komadeck/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @komadeck/web e2e

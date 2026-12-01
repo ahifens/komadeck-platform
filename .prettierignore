@@ -6,3 +6,4 @@ dist
 pnpm-lock.yaml
 supabase/.temp
 *.sql
+supabase/functions/_shared/komadeck

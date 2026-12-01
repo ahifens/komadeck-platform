@@ -67,6 +67,20 @@ export type PublicBusinessRow = Pick<
   | 'created_at'
 >;
 
+export type DirectoryBusinessRow = Pick<
+  BusinessRow,
+  | 'id'
+  | 'name'
+  | 'slug'
+  | 'tagline'
+  | 'logo_url'
+  | 'cover_url'
+  | 'sector'
+  | 'city'
+  | 'is_demo'
+  | 'created_at'
+> & { total_count: number };
+
 export type WorkRow = Timestamps & {
   id: string;
   business_id: string;
@@ -197,6 +211,38 @@ export type Database = {
       hit_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number };
         Returns: boolean;
+      };
+      submit_contact: {
+        Args: {
+          p_business_slug: string;
+          p_name: string;
+          p_email: string;
+          p_message: string;
+          p_phone?: string | null;
+          p_origin?: ContactOrigin;
+          p_visitor_id?: string | null;
+        };
+        Returns: {
+          business_id: string;
+          client_id: string;
+          conversation_id: string;
+          message_id: string;
+          is_new_client: boolean;
+        }[];
+      };
+      search_businesses: {
+        Args: {
+          p_query?: string | null;
+          p_sector?: string | null;
+          p_city?: string | null;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: DirectoryBusinessRow[];
+      };
+      directory_facets: {
+        Args: Record<string, never>;
+        Returns: { kind: 'sector' | 'city'; value: string; total: number }[];
       };
     };
     Enums: {

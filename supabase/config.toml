@@ -50,3 +50,7 @@ double_confirm_changes = true
 enabled = true
 policy = "per_worker"
 deno_version = 2
+
+# Funciones públicas: no exigen JWT de usuario (se protegen con CORS, Zod y límites de envío).
+[functions.contact-submit]
+verify_jwt = false
