@@ -7,3 +7,4 @@ export * from './Checkbox';
 export * from './States';
 export * from './Screen';
 export * from './Logo';
+export * from './Field';

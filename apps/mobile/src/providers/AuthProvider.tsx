@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { useQueryClient } from '@tanstack/react-query';
 import type { BusinessRow } from '@komadeck/shared/types';
 import { supabase } from '@/lib/supabase';
 
@@ -63,10 +64,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void loadBusiness();
   }, [loadBusiness]);
 
+  const queryClient = useQueryClient();
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setBusiness(null);
-  }, []);
+    queryClient.clear(); // no dejar datos del negocio anterior en memoria
+  }, [queryClient]);
 
   const value = useMemo<AuthState>(
     () => ({

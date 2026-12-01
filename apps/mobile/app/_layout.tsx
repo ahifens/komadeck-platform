@@ -9,6 +9,7 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-goog
 import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { ThemeProvider, useTheme } from '@/theme';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
+import { QueryProvider } from '@/providers/QueryProvider';
 import { ErrorState, LoadingState, Screen } from '@/components/ui';
 import { isConfigured } from '@/lib/env';
 
@@ -33,9 +34,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AuthProvider>
-          <RootNavigator />
-        </AuthProvider>
+        <QueryProvider>
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
+        </QueryProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

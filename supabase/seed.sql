@@ -112,3 +112,7 @@ insert into public.messages (conversation_id, business_id, author, body, created
    '¡Hola Jorge! Unas tres semanas. Te paso presupuesto hoy mismo. (mensaje demo)', now() - interval '3 days' + interval '20 minutes'),
   ('10000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'client',
    'La mesa ha quedado preciosa, ¡gracias! (mensaje demo)', now() - interval '1 day');
+
+-- El empresario ya respondió a Jorge: esa conversación está leída.
+update public.conversations set unread_count = 0 where id = '10000000-0000-4000-8000-000000000002';
+update public.messages set read_at = now() where conversation_id = '10000000-0000-4000-8000-000000000002' and author = 'client';

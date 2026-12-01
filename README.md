@@ -2,7 +2,7 @@
 
 Plataforma para profesionales y pequeños negocios: una **app móvil** para gestionar clientes, subir trabajos y responder mensajes, y una **web pública** con el portfolio de cada negocio y formas de contacto (formulario y chat en directo).
 
-> **Estado:** Fases 1 y 2 completadas (monorepo, base de datos con RLS, autenticación en la app, web pública con portfolio y formulario de contacto).
+> **Estado:** Fases 1, 2 y 3 completadas (base de datos con RLS, autenticación, web pública con portfolio y contacto, y app con trabajos y clientes).
 > Las secciones marcadas con 🔜 se completan en las fases siguientes.
 
 ---
@@ -128,6 +128,24 @@ pnpm --filter @komadeck/mobile dev
 Escanea el QR con **Expo Go** (Android) o con la cámara (iOS).
 
 > **En un móvil físico con Supabase local:** `127.0.0.1` es el propio móvil. Pon en `EXPO_PUBLIC_SUPABASE_URL` la IP de tu ordenador en la red Wi-Fi, por ejemplo `http://192.168.1.40:54321`.
+
+### Qué hace la app
+
+| Pestaña      | Funciones                                                                                                                                                                                                                                                                                                                               |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inicio**   | Mensajes sin leer, clientes nuevos, últimos trabajos y enlace a tu página                                                                                                                                                                                                                                                               |
+| **Trabajos** | Lista con estado (publicado/borrador) y estado en cada red. Subir/editar: fotos desde cámara o galería (hasta 10, se comprimen a 2048 px y JPEG 80 % antes de subir), orden y portada, título, descripción, categoría, "Publicado en tu web" y "Publicar también en redes" con texto propio. Al guardar, la web se actualiza al momento |
+| **Mensajes** | 🔜 Fase 4                                                                                                                                                                                                                                                                                                                               |
+| **Clientes** | Buscador (nombre, email o teléfono, sin tildes), filtro por estado, alta manual. Ficha: estado editable, datos, notas, llamar/escribir, historial de conversaciones y trabajos relacionados                                                                                                                                             |
+| **Ajustes**  | Perfil del negocio (logo, portada, dirección de la página, contacto, visibilidad), redes (enlaces y publicación automática) y notificaciones                                                                                                                                                                                            |
+
+### Qué puedes probar
+
+1. **Con un usuario demo** (`lumen@demo.komadeck.app`): Inicio muestra 1 mensaje sin leer y 1 cliente nuevo.
+2. **Trabajos → Subir trabajo:** haz una foto o elige varias de la galería, pon un título y guarda. Abre la web (`/estudio-lumen-demo`) y el trabajo ya está ahí. Para que la web se actualice al momento, `EXPO_PUBLIC_WEB_URL` debe apuntar a la web arrancada; si no, se actualiza sola en menos de una hora.
+3. **Edita el trabajo:** reordena fotos (la primera es la portada), quita una, pásalo a borrador. Desaparece de la web.
+4. **Clientes:** busca "marta", filtra por "Presupuesto enviado", abre a Jorge y cambia su estado, añade notas y vincula un trabajo.
+5. **Ajustes → Perfil:** cambia el logo o la portada y revisa la web.
 
 ### Qué puedes probar en la Fase 1
 
@@ -272,6 +290,5 @@ Los tokens viven en `packages/shared/src/tokens` y los usan la app y la web. Son
 
 ## Próximas fases
 
-- 🔜 **Fase 3:** app con trabajos (cámara/galería, compresión, subida) y clientes.
 - 🔜 **Fase 4:** chat en tiempo real, correo con Resend y notificaciones push.
 - 🔜 **Fase 5:** Claude (textos y respuestas sugeridas) y publicación en redes con Make (`MAKE_SETUP.md`), además de EAS Build.

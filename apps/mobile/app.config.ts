@@ -25,6 +25,13 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-font',
     [
+      'expo-image-picker',
+      {
+        photosPermission: 'KomaDeck accede a tus fotos para subir tus trabajos.',
+        cameraPermission: 'KomaDeck usa la cámara para hacer fotos de tus trabajos.',
+      },
+    ],
+    [
       'expo-splash-screen',
       {
         image: './assets/splash-icon.png',
