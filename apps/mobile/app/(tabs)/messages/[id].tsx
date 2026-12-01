@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { deliveryStatusLabels, type MessageRow } from '@komadeck/shared/types';
 import { ErrorState, FormError, LoadingState, Screen, Text } from '@/components/ui';
 import { useConversation, useMarkRead, useSendMessage } from '@/api/messages';
+import { useSuggestReply } from '@/api/ai';
 import { relativeTime } from '@/features/clients/logic';
 import { friendlyError } from '@/lib/errors';
 import { useAuth } from '@/providers/AuthProvider';
@@ -18,6 +19,7 @@ export default function ConversationScreen() {
   const conv = useConversation(id);
   const markRead = useMarkRead(business!.id);
   const send = useSendMessage(business!.id);
+  const suggest = useSuggestReply();
   const [draft, setDraft] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const listRef = useRef<FlatList<MessageRow>>(null);
@@ -146,6 +148,37 @@ export default function ConversationScreen() {
         />
         <View style={{ paddingHorizontal: 16 }}>
           <FormError message={notice} />
+          {suggest.data?.missingInfo.length ? (
+            <Text variant="small" color={t.colors.warning} accessibilityLiveRegion="polite">
+              Completa antes de enviar: {suggest.data.missingInfo.join(', ')}.
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sugerir respuesta con Claude"
+            disabled={suggest.isPending}
+            onPress={() =>
+              suggest.mutate(conversation.id, {
+                onSuccess: (r) => {
+                  setDraft(r.reply);
+                  setNotice(null);
+                },
+                onError: (e) => setNotice(friendlyError(e)),
+              })
+            }
+            style={{
+              alignSelf: 'flex-start',
+              minHeight: 40,
+              justifyContent: 'center',
+              paddingVertical: 6,
+            }}
+          >
+            <Text variant="label" color={t.colors.accentText}>
+              {suggest.isPending
+                ? 'Claude está escribiendo…'
+                : '✨ Sugerir respuesta (la revisas antes de enviar)'}
+            </Text>
+          </Pressable>
         </View>
         <View
           style={{

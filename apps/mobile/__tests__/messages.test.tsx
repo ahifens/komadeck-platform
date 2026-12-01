@@ -27,6 +27,9 @@ jest.mock('@/api/messages', () => ({
   useMarkRead: () => ({ mutate: mockMarkRead }),
 }));
 
+const mockSuggest = jest.fn();
+jest.mock('@/api/ai', () => ({ useSuggestReply: () => mockSuggest() }));
+
 import InboxScreen from '../app/(tabs)/messages/index';
 import ConversationScreen from '../app/(tabs)/messages/[id]';
 
@@ -140,6 +143,31 @@ describe('Conversación', () => {
   beforeEach(() => {
     mockSend.mockReset();
     mockMarkRead.mockReset();
+    mockSuggest.mockReturnValue({ mutate: jest.fn(), isPending: false, data: undefined });
+  });
+
+  it('la respuesta sugerida por Claude va al cuadro de texto (no se envía sola)', async () => {
+    mockConversation.mockReturnValue(q({ data: detail('chat') }));
+    const mutate = jest.fn(
+      (_id: string, opts: { onSuccess: (r: { reply: string; missingInfo: string[] }) => void }) =>
+        opts.onSuccess({
+          reply: '¡Sí! ¿Cuántos m² tiene? Te digo [precio].',
+          missingInfo: ['precio'],
+        }),
+    );
+    mockSuggest.mockReturnValue({
+      mutate,
+      isPending: false,
+      data: { reply: 'x', missingInfo: ['precio'] },
+    });
+    await wrap(<ConversationScreen />);
+    await fireEvent.press(screen.getByLabelText('Sugerir respuesta con Claude'));
+    expect(mutate).toHaveBeenCalledWith('conv-1', expect.anything());
+    expect(screen.getByLabelText('Tu respuesta').props.value).toBe(
+      '¡Sí! ¿Cuántos m² tiene? Te digo [precio].',
+    );
+    expect(screen.getByText('Completa antes de enviar: precio.')).toBeTruthy();
+    expect(mockSend).not.toHaveBeenCalled();
   });
 
   it('marca como leída al abrir y muestra el estado de entrega de los correos', async () => {

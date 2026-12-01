@@ -1,0 +1,24 @@
+# Despliegue de la web pública en Render (alternativa a Vercel).
+# Render → New → Blueprint → elige este repositorio. Después rellena las variables marcadas con sync: false.
+services:
+  - type: web
+    name: komadeck-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @komadeck/web build
+    startCommand: pnpm --filter @komadeck/web start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NEXT_TELEMETRY_DISABLED
+        value: '1'
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false # p. ej. https://komadeck-web.onrender.com
+      - key: REVALIDATE_SECRET
+        generateValue: true

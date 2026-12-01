@@ -68,3 +68,16 @@ verify_jwt = false
 # Webhook de Resend: se protege con la firma (RESEND_WEBHOOK_SECRET).
 [functions.email-inbound]
 verify_jwt = false
+
+[functions.ai-social-text]
+verify_jwt = false
+
+[functions.ai-reply-suggest]
+verify_jwt = false
+
+[functions.social-publish]
+verify_jwt = false
+
+# Lo llama Make: se protege con el token HMAC (MAKE_CALLBACK_SECRET).
+[functions.social-callback]
+verify_jwt = false

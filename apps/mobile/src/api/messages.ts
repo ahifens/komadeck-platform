@@ -94,6 +94,17 @@ export function useMessagesRealtime(businessId: string | undefined) {
         },
         () => refresh(),
       )
+      // Make actualiza el estado de las publicaciones en redes.
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'social_posts',
+          filter: `business_id=eq.${businessId}`,
+        },
+        () => void qc.invalidateQueries({ queryKey: qk.works(businessId) }),
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);

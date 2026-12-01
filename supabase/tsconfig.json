@@ -16,6 +16,9 @@
     "functions/_shared/resend.ts",
     "functions/_shared/webhook.ts",
     "functions/_shared/errors.ts",
+    "functions/_shared/ai-errors.ts",
+    "functions/_shared/prompts.ts",
+    "functions/_shared/hmac.ts",
     "functions/_shared/komadeck"
   ]
 }

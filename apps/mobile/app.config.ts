@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import type { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
@@ -19,6 +20,10 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'app.komadeck.mobile',
+    // Notificaciones push en Android (FCM): descarga google-services.json de Firebase (README).
+    googleServicesFile:
+      process.env.GOOGLE_SERVICES_JSON ??
+      (existsSync('./google-services.json') ? './google-services.json' : undefined),
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#F8F9FA' },
   },
   plugins: [
@@ -43,6 +48,7 @@ const config: ExpoConfig = {
     ],
   ],
   experiments: { typedRoutes: true },
+  owner: process.env.EXPO_OWNER || undefined,
   extra: {
     eas: { projectId: process.env.EAS_PROJECT_ID },
   },

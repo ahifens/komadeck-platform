@@ -5,6 +5,7 @@ import type { WorkInput } from '@komadeck/shared/schemas';
 import { supabase } from '@/lib/supabase';
 import { compressImage, uploadToBucket } from '@/lib/images';
 import { revalidateWeb } from '@/lib/revalidate';
+import { publishToSocial } from './social';
 import { planImageChanges, storagePath, uniqueSlug, type DraftImage } from '@/features/works/logic';
 import { qk } from './keys';
 
@@ -139,6 +140,10 @@ export async function saveWork({
   }
 
   void revalidateWeb();
+  // Publicación en redes vía Make (solo redes nuevas; las ya publicadas no se repiten).
+  if (work.published && work.publish_to_social) {
+    await publishToSocial(work.id).catch((e) => console.warn('redes: no se pudo enviar a Make', e));
+  }
   return work;
 }
 

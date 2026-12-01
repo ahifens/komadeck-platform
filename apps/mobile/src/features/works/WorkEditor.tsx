@@ -8,6 +8,8 @@ import { MAX_WORK_IMAGES, workSchema } from '@komadeck/shared/schemas';
 import { socialNetworkLabels } from '@komadeck/shared/types';
 import { Button, Card, FormError, Pill, Screen, SwitchRow, Text, TextField } from '@/components/ui';
 import { useDeleteWork, useSaveWork, useWorks, type WorkWithImages } from '@/api/works';
+import { useSuggestSocial } from '@/api/ai';
+import { usePublishToSocial } from '@/api/social';
 import { zodFieldErrors, type FieldErrors } from '@/hooks/useZodForm';
 import { publicImageUrl } from '@/lib/images';
 import { friendlyError } from '@/lib/errors';
@@ -26,6 +28,8 @@ export function WorkEditor({ existing }: { existing?: WorkWithImages }) {
   const allWorks = useWorks(businessId);
   const save = useSaveWork();
   const remove = useDeleteWork(businessId);
+  const suggest = useSuggestSocial();
+  const publish = usePublishToSocial(businessId);
 
   const [values, setValues] = useState({
     title: existing?.title ?? '',
@@ -322,15 +326,53 @@ export function WorkEditor({ existing }: { existing?: WorkWithImages }) {
           disabled={!networks.length}
         />
         {networks.length > 0 && values.publish_to_social ? (
-          <TextField
-            label="Texto para redes (opcional)"
-            value={values.social_text}
-            onChangeText={(v) => set('social_text', v)}
-            error={errors.social_text}
-            multiline
-            maxLength={2200}
-            hint="Si lo dejas vacío, usaremos el título y la descripción."
-          />
+          <>
+            <TextField
+              label="Texto para redes (opcional)"
+              value={values.social_text}
+              onChangeText={(v) => set('social_text', v)}
+              error={errors.social_text}
+              multiline
+              maxLength={2200}
+              hint="Si lo dejas vacío, usaremos el título y la descripción."
+            />
+            <Button
+              title="✨ Sugerir texto con Claude"
+              onPress={() => {
+                if (values.title.trim().length < 2)
+                  return setErrors((e) => ({ ...e, title: 'Escribe primero un título' }));
+                suggest.mutate({
+                  title: values.title,
+                  description: values.description || undefined,
+                  category: values.category || undefined,
+                });
+              }}
+              loading={suggest.isPending}
+              disabled={busy}
+            />
+            <FormError message={suggest.error ? friendlyError(suggest.error) : null} />
+            {suggest.data?.variants.map((v) => (
+              <Card key={v.tone} style={{ gap: 8, backgroundColor: t.colors.background }}>
+                <Text variant="label" muted>
+                  Propuesta {v.tone}
+                </Text>
+                <Text variant="small">{v.text}</Text>
+                <Button
+                  title="Usar este texto"
+                  variant="ghost"
+                  onPress={() => {
+                    set('social_text', v.text);
+                    suggest.reset();
+                  }}
+                />
+              </Card>
+            ))}
+            {suggest.data ? (
+              <Text variant="small" muted>
+                Revisa y edita el texto antes de guardar: Claude puede equivocarse.
+              </Text>
+            ) : null}
+          </>
         ) : null}
       </Card>
 
@@ -338,6 +380,24 @@ export function WorkEditor({ existing }: { existing?: WorkWithImages }) {
         <Card style={{ gap: 10 }}>
           <Text variant="h3">Publicación en redes</Text>
           <SocialStatusList posts={existing.social} />
+          {existing.social.some((p) => p.status === 'error') ? (
+            <Button
+              title="Reintentar las que fallaron"
+              onPress={() =>
+                publish.mutate(
+                  {
+                    workId: existing.id,
+                    retry: existing.social
+                      .filter((p) => p.status === 'error')
+                      .map((p) => p.network),
+                  },
+                  { onError: (e) => setFormError(friendlyError(e)) },
+                )
+              }
+              loading={publish.isPending}
+              disabled={busy}
+            />
+          ) : null}
         </Card>
       ) : null}
 

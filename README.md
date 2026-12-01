@@ -2,8 +2,7 @@
 
 Plataforma para profesionales y pequeños negocios: una **app móvil** para gestionar clientes, subir trabajos y responder mensajes, y una **web pública** con el portfolio de cada negocio y formas de contacto (formulario y chat en directo).
 
-> **Estado:** Fases 1 a 4 completadas (base de datos con RLS, web pública con portfolio, contacto y chat en directo, y app con trabajos, clientes, mensajes y notificaciones push).
-> Las secciones marcadas con 🔜 se completan en las fases siguientes.
+> **Estado:** las 5 fases completadas: base de datos con RLS, web pública (portfolio, contacto y chat en directo), app (trabajos, clientes, mensajes y avisos push), sugerencias de Claude y publicación en redes con Make.
 
 ---
 
@@ -16,12 +15,15 @@ Plataforma para profesionales y pequeños negocios: una **app móvil** para gest
 5. [App móvil (Expo)](#app-móvil-expo)
 6. [Web pública (Next.js)](#web-pública-nextjs)
 7. [Edge Functions](#edge-functions)
-8. [Desplegar la web en Vercel](#desplegar-la-web-en-vercel)
-9. [Datos de demostración](#datos-de-demostración)
-10. [Calidad: lint, tipos y tests](#calidad-lint-tipos-y-tests)
-11. [Identidad visual](#identidad-visual)
-12. [Seguridad y claves](#seguridad-y-claves)
-13. [Próximas fases](#próximas-fases)
+8. [Desplegar la web (Vercel o Render)](#desplegar-la-web-en-vercel)
+9. [Claude (sugerencias con IA)](#claude-sugerencias-con-ia)
+10. [Redes sociales con Make](#redes-sociales-con-make)
+11. [App en el móvil con EAS Build](#app-en-el-móvil-con-eas-build)
+12. [Lista de despliegue completa](#lista-de-despliegue-completa)
+13. [Datos de demostración](#datos-de-demostración)
+14. [Calidad: lint, tipos y tests](#calidad-lint-tipos-y-tests)
+15. [Identidad visual](#identidad-visual)
+16. [Seguridad y claves](#seguridad-y-claves)
 
 ---
 
@@ -38,8 +40,10 @@ komadeck/
 │  ├─ migrations/        Tablas, RLS, Storage y Realtime
 │  ├─ seed.sql           2 negocios de DEMOSTRACIÓN
 │  ├─ tests/             Tests de RLS (Postgres embebido con PGlite)
-│  ├─ functions/         Edge Functions (Deno): contact-submit (+ las de las fases 4 y 5)
+│  ├─ functions/         Edge Functions (Deno): contacto, chat, correo, push, Claude y Make
 │  └─ scripts/           sync-shared: copia los esquemas Zod de packages/shared a las funciones
+├─ MAKE_SETUP.md         Guía paso a paso del escenario de Make
+├─ render.yaml           Despliegue de la web en Render (opcional)
 ├─ turbo.json            Orquestación de tareas (Turborepo)
 └─ pnpm-workspace.yaml
 ```
@@ -131,13 +135,13 @@ Escanea el QR con **Expo Go** (Android) o con la cámara (iOS).
 
 ### Qué hace la app
 
-| Pestaña      | Funciones                                                                                                                                                                                                                                                                                                                               |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Inicio**   | Mensajes sin leer, clientes nuevos, últimos trabajos y enlace a tu página                                                                                                                                                                                                                                                               |
-| **Trabajos** | Lista con estado (publicado/borrador) y estado en cada red. Subir/editar: fotos desde cámara o galería (hasta 10, se comprimen a 2048 px y JPEG 80 % antes de subir), orden y portada, título, descripción, categoría, "Publicado en tu web" y "Publicar también en redes" con texto propio. Al guardar, la web se actualiza al momento |
-| **Mensajes** | 🔜 Fase 4                                                                                                                                                                                                                                                                                                                               |
-| **Clientes** | Buscador (nombre, email o teléfono, sin tildes), filtro por estado, alta manual. Ficha: estado editable, datos, notas, llamar/escribir, historial de conversaciones y trabajos relacionados                                                                                                                                             |
-| **Ajustes**  | Perfil del negocio (logo, portada, dirección de la página, contacto, visibilidad), redes (enlaces y publicación automática) y notificaciones                                                                                                                                                                                            |
+| Pestaña      | Funciones                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inicio**   | Mensajes sin leer, clientes nuevos, últimos trabajos y enlace a tu página                                                                                                                                                                                                                                                                                                                                                                     |
+| **Trabajos** | Lista con estado (publicado/borrador) y estado en cada red. Subir/editar: fotos desde cámara o galería (hasta 10, se comprimen a 2048 px y JPEG 80 % antes de subir), orden y portada, título, descripción, categoría, "Publicado en tu web" y "Publicar también en redes" con texto propio. Al guardar, la web se actualiza al momento ✨ Claude propone el texto para redes; cada red muestra su estado y puedes reintentar las que fallen. |
+| **Mensajes** | Bandeja unificada de chat y correo con filtros (no leídos, chat, correo), conversación en tiempo real, estado de entrega de cada correo, ✨ respuesta sugerida por Claude (la revisas tú) y contador de no leídos en la pestaña                                                                                                                                                                                                               |
+| **Clientes** | Buscador (nombre, email o teléfono, sin tildes), filtro por estado, alta manual. Ficha: estado editable, datos, notas, llamar/escribir, historial de conversaciones y trabajos relacionados                                                                                                                                                                                                                                                   |
+| **Ajustes**  | Perfil del negocio (logo, portada, dirección de la página, contacto, visibilidad), redes (enlaces y publicación automática) y notificaciones                                                                                                                                                                                                                                                                                                  |
 
 ### Qué puedes probar
 
@@ -172,13 +176,13 @@ KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
 
 ### Páginas
 
-| Ruta                          | Qué es                                                                                                                                                |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                           | Directorio con buscador (ignora tildes), filtros por sector y ciudad, y paginación                                                                    |
-| `/[slug]`                     | Página del profesional: portada, trabajos, "Sobre…", formulario de contacto                                                                           |
-| `/[slug]/trabajos/[trabajo]`  | Detalle con galería y lightbox (teclado: ← → Esc)                                                                                                     |
-| `/privacidad`, `/aviso-legal` | Plantillas RGPD/LSSI: **rellena tus datos** en `apps/web/src/config/legal.ts` (o variables `NEXT_PUBLIC_LEGAL_*`) y haz que las revise un profesional |
-| `/sitemap.xml`, `/robots.txt` | Generados automáticamente (los negocios demo no se incluyen)                                                                                          |
+| Ruta                          | Qué es                                                                                                                                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                           | Directorio con buscador (ignora tildes), filtros por sector y ciudad, y paginación                                                                                                                                   |
+| `/[slug]`                     | Página del profesional: portada, trabajos, "Sobre…", formulario de contacto y **chat en directo** (botón flotante; el visitante deja nombre y email, y la conversación se guarda en su navegador para volver a ella) |
+| `/[slug]/trabajos/[trabajo]`  | Detalle con galería y lightbox (teclado: ← → Esc)                                                                                                                                                                    |
+| `/privacidad`, `/aviso-legal` | Plantillas RGPD/LSSI: **rellena tus datos** en `apps/web/src/config/legal.ts` (o variables `NEXT_PUBLIC_LEGAL_*`) y haz que las revise un profesional                                                                |
+| `/sitemap.xml`, `/robots.txt` | Generados automáticamente (los negocios demo no se incluyen)                                                                                                                                                         |
 
 ### Rendimiento y SEO
 
@@ -202,13 +206,17 @@ KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
 
 ### Funciones
 
-| Función          | Quién la llama                                | Qué hace                                                                      |
-| ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
-| `contact-submit` | Formulario de la web                          | Antispam + crea o vincula el cliente + mensaje + push                         |
-| `chat-start`     | Widget de chat (visitante con sesión anónima) | Abre la conversación de chat + push                                           |
-| `chat-send`      | Widget de chat                                | Mensaje del visitante en _su_ conversación + push                             |
-| `email-send`     | App (empresario)                              | Guarda la respuesta y la envía por correo con Resend (o la simula)            |
-| `email-inbound`  | Webhook de Resend                             | Mete la respuesta del cliente en su conversación (sin el texto citado) + push |
+| Función            | Quién la llama                                | Qué hace                                                                      |
+| ------------------ | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| `contact-submit`   | Formulario de la web                          | Antispam + crea o vincula el cliente + mensaje + push                         |
+| `chat-start`       | Widget de chat (visitante con sesión anónima) | Abre la conversación de chat + push                                           |
+| `chat-send`        | Widget de chat                                | Mensaje del visitante en _su_ conversación + push                             |
+| `email-send`       | App (empresario)                              | Guarda la respuesta y la envía por correo con Resend (o la simula)            |
+| `email-inbound`    | Webhook de Resend                             | Mete la respuesta del cliente en su conversación (sin el texto citado) + push |
+| `ai-social-text`   | App (editor de trabajos)                      | Claude propone 3 textos para redes                                            |
+| `ai-reply-suggest` | App (conversación)                            | Claude redacta un borrador de respuesta (nunca se envía solo)                 |
+| `social-publish`   | App (al guardar un trabajo)                   | Envía el trabajo al escenario de Make                                         |
+| `social-callback`  | Make                                          | Actualiza el estado de cada red y avisa al empresario                         |
 
 Todos los mensajes de clientes entran por estas funciones (los visitantes no pueden escribir directamente en la base de datos), así que todos generan aviso y pasan el antispam.
 
@@ -298,7 +306,7 @@ pnpm dlx supabase secrets set ALLOWED_ORIGINS=https://tu-dominio.com
 ```
 
 ```bash
-for f in contact-submit chat-start chat-send email-send email-inbound; do pnpm dlx supabase functions deploy $f --no-verify-jwt; done
+for f in contact-submit chat-start chat-send email-send email-inbound ai-social-text ai-reply-suggest social-publish social-callback; do pnpm dlx supabase functions deploy $f --no-verify-jwt; done
 ```
 
 (Las funciones comprueban el token por su cuenta: los visitantes del chat usan sesiones anónimas y el webhook de Resend va firmado.)
@@ -316,6 +324,121 @@ for f in contact-submit chat-start chat-send email-send email-inbound; do pnpm d
    - `REVALIDATE_SECRET`: genera uno con `openssl rand -hex 32`
    - Opcional: `NEXT_PUBLIC_LEGAL_OWNER`, `NEXT_PUBLIC_LEGAL_TAX_ID`, `NEXT_PUBLIC_LEGAL_ADDRESS`, `NEXT_PUBLIC_LEGAL_EMAIL`
 4. Deploy. Después añade tu dominio a `ALLOWED_ORIGINS` de las Edge Functions y a las **Redirect URLs** de Supabase.
+
+### Alternativa: Render
+
+El archivo `render.yaml` ya está preparado.
+
+1. En https://render.com → **New → Blueprint** → elige el repositorio.
+2. Rellena `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `NEXT_PUBLIC_SITE_URL` (por ejemplo `https://komadeck-web.onrender.com`). `REVALIDATE_SECRET` se genera solo.
+3. Pon esa URL en `ALLOWED_ORIGINS` y `WEB_URL` (secretos de las funciones) y en `EXPO_PUBLIC_WEB_URL` (app).
+
+> En el plan gratuito, Render "duerme" la web si nadie la visita en un rato: la primera visita tarda unos 30–60 s. Ábrela un minuto antes de una presentación.
+
+## Claude (sugerencias con IA)
+
+| Dónde                                                         | Qué hace                                                                                                                                                                | Qué no hace nunca                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **Trabajos → Texto para redes → ✨ Sugerir texto con Claude** | 3 propuestas (cercana, profesional, breve) a partir del título, la descripción y la categoría                                                                           | Publicar sin que elijas y guardes                  |
+| **Mensajes → conversación → ✨ Sugerir respuesta**            | Borrador en el cuadro de texto, teniendo en cuenta la conversación y tus notas del cliente. Si falta un dato (precio, fecha…), deja un hueco como `[precio]` y te avisa | Enviar nada: siempre lo revisas y pulsas enviar tú |
+
+Configuración:
+
+1. Entra en https://console.anthropic.com → **API Keys → Create Key**. Añade saldo en **Billing**: estos textos son cortos y cuestan céntimos.
+2. Guárdala como secreto (nunca en la app ni en la web):
+   ```bash
+   pnpm dlx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+   ```
+   En local, ponla en `supabase/functions/.env`.
+
+Detalles técnicos:
+
+- Modelo `claude-opus-5-5` con esfuerzo bajo (son textos cortos), respuesta en JSON validada con Zod y respaldo automático del servidor si el modelo rechaza una petición.
+- Límite: 30 sugerencias por hora y usuario.
+- Los textos de clientes y trabajos se envían como _datos_ (entre etiquetas y escapados): un cliente no puede "dar órdenes" a Claude escribiéndolas en un mensaje.
+
+## Redes sociales con Make
+
+Guía completa para principiantes: **[MAKE_SETUP.md](MAKE_SETUP.md)**.
+
+Resumen:
+
+1. Al guardar un trabajo **publicado** con "Publicar también en redes", la app llama a `social-publish`. Esta función crea una fila "Pendiente" por red conectada y envía el trabajo al webhook de Make.
+2. El escenario de Make publica en cada red y llama a `social-callback` con el resultado. La app lo muestra al momento ("Publicado" o "Error" con el motivo) y te llega una notificación.
+3. Las redes ya publicadas no se repiten al editar el trabajo. Si una falla: **"Reintentar las que fallaron"**.
+
+Secretos:
+
+```bash
+pnpm dlx supabase secrets set MAKE_WEBHOOK_URL="https://hook.eu1.make.com/..." MAKE_CALLBACK_SECRET="$(openssl rand -hex 32)"
+```
+
+## App en el móvil con EAS Build
+
+Expo Go sirve para casi todo, pero las **notificaciones push en Android** necesitan una "versión de desarrollo" propia. Se compila en los servidores de Expo; no necesitas Android Studio ni Xcode.
+
+### 1. Preparar
+
+```bash
+npm install -g eas-cli
+```
+
+```bash
+cd apps/mobile && eas login
+```
+
+En `apps/mobile/.env` deben estar `EAS_PROJECT_ID` (de expo.dev) y `EXPO_OWNER` (tu usuario de Expo).
+
+### 2. Android: credenciales de notificaciones (FCM)
+
+Google exige su servicio (Firebase Cloud Messaging) para las push en Android:
+
+1. https://console.firebase.google.com → **Add project** → `komadeck` (Analytics no hace falta).
+2. **Add app → Android** → paquete `app.komadeck.mobile` → descarga **google-services.json** y guárdalo en `apps/mobile/` (está en `.gitignore`).
+3. Firebase → **Project settings → Service accounts → Generate new private key** (un JSON).
+4. Sube ese JSON a Expo:
+   ```bash
+   eas credentials
+   ```
+   Elige **Android → production → Google Service Account → FCM V1**. También puedes hacerlo en expo.dev → tu proyecto → **Credentials**.
+
+> Expo cambia a veces estos menús. Si algo no coincide, sigue la guía oficial: https://docs.expo.dev/push-notifications/fcm-credentials/
+
+### 3. Compilar e instalar la versión de desarrollo
+
+```bash
+eas build --profile development --platform android
+```
+
+Al terminar (unos 10–20 min), Expo te da un enlace o un QR para **instalar el APK** en tu móvil. Después arranca el servidor de desarrollo y abre la app instalada (no Expo Go):
+
+```bash
+pnpm --filter @komadeck/mobile exec expo start --dev-client
+```
+
+Para iPhone, `eas build --profile development --platform ios` necesita una cuenta de Apple Developer (de pago). Para clase basta con Android, o con Expo Go en iPhone.
+
+### 4. Versión para enseñar o publicar
+
+```bash
+eas build --profile preview --platform android
+```
+
+Genera un APK instalable para compartir. Para las tiendas: `eas build --profile production` y `eas submit` (necesitas cuentas de Google Play y Apple).
+
+## Lista de despliegue completa
+
+1. **Supabase (nube):** crea el proyecto, activa los inicios de sesión anónimos, añade las Redirect URLs (`komadeck://**` y la URL de la web) y ejecuta `supabase link` y `supabase db push`.
+2. **Secretos de las funciones:**
+   ```bash
+   pnpm dlx supabase secrets set ALLOWED_ORIGINS=https://tu-web WEB_URL=https://tu-web RESEND_API_KEY=re_... ANTHROPIC_API_KEY=sk-ant-... MAKE_WEBHOOK_URL=https://hook... MAKE_CALLBACK_SECRET=...
+   ```
+   Con dominio propio, añade `EMAIL_FROM`, `INBOUND_DOMAIN` y `RESEND_WEBHOOK_SECRET`.
+3. **Funciones:** despliégalas con el bucle de la sección _Edge Functions → Desplegar_.
+4. **Web:** en Vercel o Render, con las variables de `apps/web/.env.example`.
+5. **App:** `apps/mobile/.env` con la URL y la anon key de Supabase, la URL de la web, `EAS_PROJECT_ID` y `EXPO_OWNER`; después `eas build`.
+6. **Make:** sigue [MAKE_SETUP.md](MAKE_SETUP.md).
+7. **Legal:** rellena `apps/web/src/config/legal.ts` (o las variables `NEXT_PUBLIC_LEGAL_*`).
 
 ## Datos de demostración
 
@@ -335,11 +458,30 @@ pnpm check          # lint + typecheck + tests de todo el monorepo
 pnpm format         # formatea con Prettier
 ```
 
-| Paquete           | Tests                                                                                                                                                                                         |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/shared` | Contraste WCAG de todos los pares de color, logo, esquemas Zod, antispam, cliente de Supabase                                                                                                 |
-| `supabase`        | **RLS real:** ejecuta las migraciones y el seed en un Postgres embebido (PGlite) que simula Supabase, y comprueba qué puede ver y hacer el público, cada empresario y cada visitante del chat |
-| `apps/mobile`     | Lógica del asistente de alta, traducción de errores y pantalla de inicio de sesión                                                                                                            |
+| Paquete                     | Tests                                                                                                                                                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/shared`           | Contraste WCAG de todos los pares de color, logo, esquemas Zod, antispam, utilidades de correo (texto citado, direcciones de respuesta, HTML seguro) y cliente de Supabase                                                                                           |
+| `supabase` (base de datos)  | **RLS real:** ejecuta las migraciones y el seed en un Postgres embebido (PGlite) que simula Supabase, y comprueba qué pueden ver y hacer el público, cada empresario y cada visitante del chat; además, las funciones SQL de contacto, chat, correo, push y buscador |
+| `supabase` (Edge Functions) | Contacto, chat, correo (niveles 1–3, errores de Resend, firma del webhook, texto citado), push de Expo (preferencias, tokens caducados), Claude (prompts sin inyección, errores, formato) y Make (payload, reintentos, token HMAC). `deno check` en CI               |
+| `apps/web`                  | Vitest: filtros, SEO, revalidación, tokens CSS iguales a `shared`, formulario (validación, 422, 429, sin conexión), lightbox y chat (inicio, tiempo real sin duplicados, volver a la conversación, errores, Escape)                                                  |
+| `apps/web` (e2e)            | Playwright en escritorio y móvil con datos de ejemplo: búsqueda, envío del formulario, lightbox con teclado, metadatos, sitemap, 404                                                                                                                                 |
+| `apps/mobile`               | Asistente de alta, inicio de sesión, fotos (compresión y plan de cambios), clientes (buscador y filtros), bandeja y conversación (filtros, marcar leído, estado de entrega), sugerencias de Claude (no se envían solas) y reintento en redes                         |
+
+Los e2e de la web (compilan la web con datos de ejemplo):
+
+```bash
+pnpm --filter @komadeck/web exec playwright install chromium
+```
+
+```bash
+pnpm --filter @komadeck/web e2e
+```
+
+`deno check` de las Edge Functions (necesita Deno instalado):
+
+```bash
+pnpm --filter @komadeck/db check:functions
+```
 
 GitHub Actions ejecuta `pnpm check`, `deno check` de las funciones y los e2e en cada push (`.github/workflows/ci.yml`).
 
@@ -361,9 +503,5 @@ Los tokens viven en `packages/shared/src/tokens` y los usan la app y la web. Son
 ## Seguridad y claves
 
 - Las apps solo usan la clave **pública** de Supabase. `createKomaClient` se niega a arrancar si detecta una clave secreta.
-- Los secretos (Anthropic, Resend, Make, service role) irán solo como variables de entorno de las Edge Functions.
+- Los secretos (Anthropic, Resend, Make, service role) viven solo como secretos de las Edge Functions (`supabase secrets set`). Ni la app ni la web los conocen.
 - Cada app tiene su `.env.example` sin valores reales; los `.env` están en `.gitignore`.
-
-## Próximas fases
-
-- 🔜 **Fase 5:** Claude (textos y respuestas sugeridas) y publicación en redes con Make (`MAKE_SETUP.md`), además de EAS Build.
