@@ -12,7 +12,7 @@ Presentación de **unos 12 minutos** con los datos de demostración. Cada bloque
 - [ ] Carga los datos de demostración en el proyecto en la nube (Supabase → **SQL Editor** → pega `supabase/seed.sql` → **Run**).
 - [ ] En la app, con Estudio Lumen: **Ajustes → Perfil del negocio** → pon **tu email** de contacto. Con Resend sin dominio solo puedes enviarte correos a ti, así que en la demo el «cliente» serás tú.
 - [ ] Web desplegada (Vercel o Render) y abierta al menos una vez.
-- [ ] App en el móvil: la **versión de desarrollo** en Android (para que lleguen las push) o Expo Go en iPhone. Inicia sesión con `lumen@demo.komadeck.app` / `demo-komadeck-2026` y **acepta las notificaciones**.
+- [ ] App en el móvil: la **versión de desarrollo** en tu Android (con Expo Go no llegan las push). Inicia sesión con `lumen@demo.komadeck.app` / `demo-komadeck-2026` y **acepta las notificaciones**.
 - [ ] Secretos de las funciones configurados: `RESEND_API_KEY`, `ANTHROPIC_API_KEY`, `MAKE_WEBHOOK_URL` y `MAKE_CALLBACK_SECRET`.
 - [ ] Escenario de Make en **ON**, con al menos una red conectada (Facebook es la más fácil).
 - [ ] Ten en el móvil **2 fotos** de algo real (un mueble, una habitación) en formato **horizontal o cuadrado**: Instagram rechaza las verticales muy alargadas.
@@ -26,7 +26,7 @@ Presentación de **unos 12 minutos** con los datos de demostración. Cada bloque
   2. `https://tu-web/estudio-lumen-demo`, la página del negocio.
   3. Tu bandeja de correo.
   4. make.com → tu escenario → **History**.
-- [ ] Proyecta el móvil en pantalla (en Android, **scrcpy**; en iPhone, **QuickTime**) o ponlo junto al portátil bajo una cámara de documentos.
+- [ ] Proyecta el móvil en pantalla con **scrcpy** (gratis; conecta el Android por USB con la depuración USB activada) o ponlo junto al portátil bajo una cámara de documentos.
 - [ ] Móvil: modo **No molestar desactivado**, volumen activado y batería por encima del 50 %.
 - [ ] En el chat de la web, pulsa **"Empezar otra conversación"** si quedó alguna del ensayo.
 
