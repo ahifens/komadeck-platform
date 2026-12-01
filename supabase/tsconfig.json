@@ -3,6 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "types": ["node"],
+    "lib": ["ES2022", "DOM"],
     "allowImportingTsExtensions": true,
     "allowJs": true
   },
@@ -11,6 +12,10 @@
     "scripts",
     "functions/**/handler.ts",
     "functions/_shared/http.ts",
+    "functions/_shared/push.ts",
+    "functions/_shared/resend.ts",
+    "functions/_shared/webhook.ts",
+    "functions/_shared/errors.ts",
     "functions/_shared/komadeck"
   ]
 }

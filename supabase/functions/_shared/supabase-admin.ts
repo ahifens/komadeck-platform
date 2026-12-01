@@ -20,3 +20,38 @@ export function rateLimiter(admin: ReturnType<typeof createAdminClient>) {
     return data === true;
   };
 }
+
+/** Usuario del JWT (visitante anónimo o empresario). */
+export function userFromToken(admin: ReturnType<typeof createAdminClient>) {
+  return async (token: string) => {
+    const { data, error } = await admin.auth.getUser(token);
+    if (error || !data.user) return null;
+    return { id: data.user.id, isAnonymous: data.user.is_anonymous === true };
+  };
+}
+
+/** Notificador push respaldado por la base de datos (tokens y preferencias del negocio). */
+export async function adminNotifier(admin: ReturnType<typeof createAdminClient>) {
+  const { createNotifier } = await import('./push.ts');
+  return createNotifier({
+    fetch,
+    accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') || undefined,
+    getTarget: async (businessId) => {
+      const [{ data: tokens }, { data: business }] = await Promise.all([
+        admin.from('push_tokens').select('token').eq('business_id', businessId),
+        admin.from('businesses').select('notification_settings').eq('id', businessId).single(),
+      ]);
+      return {
+        tokens: (tokens ?? []).map((t: { token: string }) => t.token),
+        settings: business?.notification_settings ?? {
+          messages: true,
+          new_clients: true,
+          social: true,
+        },
+      };
+    },
+    deleteTokens: async (tokens) => {
+      await admin.from('push_tokens').delete().in('token', tokens);
+    },
+  });
+}

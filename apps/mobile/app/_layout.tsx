@@ -10,6 +10,7 @@ import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sa
 import { ThemeProvider, useTheme } from '@/theme';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { QueryProvider } from '@/providers/QueryProvider';
+import { NotificationsProvider } from '@/providers/NotificationsProvider';
 import { ErrorState, LoadingState, Screen } from '@/components/ui';
 import { isConfigured } from '@/lib/env';
 
@@ -74,7 +75,7 @@ function RootNavigator() {
   const hasBusiness = !!business;
 
   return (
-    <>
+    <NotificationsProvider>
       <StatusBar style={t.name === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -93,6 +94,6 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Screen name="reset-password" options={{ presentation: 'modal' }} />
       </Stack>
-    </>
+    </NotificationsProvider>
   );
 }

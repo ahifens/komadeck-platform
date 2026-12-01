@@ -24,6 +24,7 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-font',
+    ['expo-notifications', { color: '#FF2E93' }],
     [
       'expo-image-picker',
       {

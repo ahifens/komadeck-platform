@@ -223,6 +223,12 @@ export default function ClientDetailScreen() {
                   color={t.colors.textMuted}
                 />
               </Pressable>
+              {expanded === c.id ? (
+                <Button
+                  title="Abrir conversación"
+                  onPress={() => router.push(`/messages/${c.id}`)}
+                />
+              ) : null}
               {expanded === c.id
                 ? c.messages.map((m) => (
                     <View

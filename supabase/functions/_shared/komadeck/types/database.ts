@@ -22,6 +22,7 @@ export type Channel = 'chat' | 'email';
 export type MessageAuthor = 'client' | 'business';
 export type SocialNetwork = 'instagram' | 'facebook' | 'linkedin';
 export type SocialStatus = 'pending' | 'published' | 'error';
+export type DeliveryStatus = 'sent' | 'simulated' | 'failed';
 
 export type NotificationSettings = { messages: boolean; new_clients: boolean; social: boolean };
 export type SocialLinks = Partial<Record<SocialNetwork | 'tiktok' | 'x' | 'youtube', string>>;
@@ -148,6 +149,9 @@ export type MessageRow = Timestamps & {
   attachments: Attachment[];
   email_message_id: string | null;
   read_at: string | null;
+  /** Solo en correos enviados por el empresario. */
+  delivery_status: DeliveryStatus | null;
+  delivery_error: string | null;
 };
 
 export type SocialPostRow = Timestamps & {
@@ -241,6 +245,27 @@ export type Database = {
         };
         Returns: DirectoryBusinessRow[];
       };
+      visitor_send_message: {
+        Args: { p_conversation_id: string; p_visitor_id: string; p_body: string };
+        Returns: { business_id: string; client_id: string; message_id: string }[];
+      };
+      receive_email_reply: {
+        Args: {
+          p_reply_token: string;
+          p_from_email: string;
+          p_body: string;
+          p_email_message_id: string;
+        };
+        Returns: {
+          business_id: string;
+          client_id: string;
+          conversation_id: string;
+          message_id: string;
+          duplicate: boolean;
+        }[];
+      };
+      register_push_token: { Args: { p_token: string; p_platform: string }; Returns: undefined };
+      unregister_push_token: { Args: { p_token: string }; Returns: undefined };
       directory_facets: {
         Args: Record<string, never>;
         Returns: { kind: 'sector' | 'city'; value: string; total: number }[];

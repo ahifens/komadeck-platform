@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { ChatWidget } from '@/components/ChatWidget';
 import { ContactForm } from '@/components/ContactForm';
 import { SocialLinks } from '@/components/SocialLinks';
 import { WorkCard } from '@/components/WorkCard';
@@ -8,6 +9,7 @@ import { ButtonLink, DemoBanner, EmptyState } from '@/components/ui';
 import { getBusiness, getWorks } from '@/lib/data';
 import { absoluteUrl } from '@/lib/images';
 import { canonical, truncate } from '@/lib/seo';
+import { env } from '@/lib/env';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -171,6 +173,11 @@ export default async function BusinessPage({ params }: Props) {
           <ContactForm businessSlug={business.slug} businessName={business.name} />
         </div>
       </section>
+
+      {/* El chat necesita Supabase (no funciona con los datos de ejemplo). */}
+      {!env.useFixtures && env.supabaseUrl ? (
+        <ChatWidget businessSlug={business.slug} businessName={business.name} />
+      ) : null}
     </>
   );
 }

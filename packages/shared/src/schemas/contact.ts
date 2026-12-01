@@ -51,3 +51,17 @@ export function looksLikeBot(
 ) {
   return Boolean(input[HONEYPOT_FIELD]) || now - input.startedAt < MIN_FILL_TIME_MS;
 }
+
+/** Mensaje del visitante en una conversación de chat ya abierta. */
+export const chatSendSchema = z.object({
+  conversationId: uuid,
+  body: z.string().trim().min(1, 'Escribe un mensaje').max(2000, 'Máximo 2000 caracteres'),
+});
+export type ChatSendInput = z.infer<typeof chatSendSchema>;
+
+/** Respuesta del empresario por correo (Edge Function email-send). */
+export const emailSendSchema = z.object({
+  conversationId: uuid,
+  body: z.string().trim().min(1, 'Escribe un mensaje').max(5000, 'Máximo 5000 caracteres'),
+});
+export type EmailSendInput = z.infer<typeof emailSendSchema>;

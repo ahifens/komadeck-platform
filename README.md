@@ -2,7 +2,7 @@
 
 Plataforma para profesionales y pequeños negocios: una **app móvil** para gestionar clientes, subir trabajos y responder mensajes, y una **web pública** con el portfolio de cada negocio y formas de contacto (formulario y chat en directo).
 
-> **Estado:** Fases 1, 2 y 3 completadas (base de datos con RLS, autenticación, web pública con portfolio y contacto, y app con trabajos y clientes).
+> **Estado:** Fases 1 a 4 completadas (base de datos con RLS, web pública con portfolio, contacto y chat en directo, y app con trabajos, clientes, mensajes y notificaciones push).
 > Las secciones marcadas con 🔜 se completan en las fases siguientes.
 
 ---
@@ -200,6 +200,18 @@ KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
 
 ## Edge Functions
 
+### Funciones
+
+| Función          | Quién la llama                                | Qué hace                                                                      |
+| ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| `contact-submit` | Formulario de la web                          | Antispam + crea o vincula el cliente + mensaje + push                         |
+| `chat-start`     | Widget de chat (visitante con sesión anónima) | Abre la conversación de chat + push                                           |
+| `chat-send`      | Widget de chat                                | Mensaje del visitante en _su_ conversación + push                             |
+| `email-send`     | App (empresario)                              | Guarda la respuesta y la envía por correo con Resend (o la simula)            |
+| `email-inbound`  | Webhook de Resend                             | Mete la respuesta del cliente en su conversación (sin el texto citado) + push |
+
+Todos los mensajes de clientes entran por estas funciones (los visitantes no pueden escribir directamente en la base de datos), así que todos generan aviso y pasan el antispam.
+
 ### contact-submit (formulario de la web)
 
 1. Comprueba el origen (CORS con `ALLOWED_ORIGINS`) y el tamaño de la petición.
@@ -207,6 +219,68 @@ KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
 3. Valida con el mismo esquema Zod que la web (`contactFormSchema`).
 4. **Límite de envíos:** 5 por hora e IP, 3 por hora y email en cada negocio, y 100 al día por negocio. Las IP y los emails se guardan cifrados con hash.
 5. Llama a `submit_contact` (SQL), que crea o vincula el cliente por email, reutiliza su conversación de correo y guarda el mensaje.
+
+## Correo con Resend: tres niveles
+
+| Nivel                    | Qué configuras                                   | Qué pasa al responder un correo desde la app                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Simulado**          | Nada                                             | Se guarda en la conversación como "Simulado (no enviado)"                                                                                                                                       |
+| **2. Resend en pruebas** | `RESEND_API_KEY`                                 | Se envía de verdad, **pero solo a tu propio email** (el de tu cuenta de Resend). Remitente `onboarding@resend.dev`. Si el cliente responde, su respuesta llega al email de contacto del negocio |
+| **3. Completo**          | Clave + dominio verificado + recepción + webhook | Se envía a cualquier cliente desde tu dominio, y su respuesta entra sola en la misma conversación                                                                                               |
+
+### Nivel 2 (sin dominio): pasos
+
+1. Crea una cuenta en https://resend.com con el email en el que quieres recibir las pruebas.
+2. **API Keys → Create API Key**, permiso **Full access**. Copia la clave (`re_…`) y no la compartas.
+3. Ponla en `supabase/functions/.env` (en local) o en los secretos de Supabase (en producción):
+   ```bash
+   pnpm dlx supabase secrets set RESEND_API_KEY=re_tu_clave
+   ```
+4. Para probar: en la app, responde a una conversación de **correo** cuyo cliente tenga **tu** email. Por ejemplo, escríbete a ti mismo desde el formulario de la web.
+
+### Nivel 3 (con dominio): pasos
+
+1. **Domains → Add Domain** → `mail.tudominio.com` → copia los registros DNS en tu proveedor (IONOS, Spaceship…) → **Verify**.
+2. Activa la **recepción** en el subdominio `respuestas.tudominio.com` (registro **MX** en ese subdominio, nunca en el dominio principal).
+3. **Webhooks → Add Endpoint**:
+   - URL: `https://<tu-proyecto>.supabase.co/functions/v1/email-inbound`
+   - Evento: `email.received`
+   - Copia el **signing secret** (`whsec_…`).
+4. Guarda los secretos de las funciones:
+   ```bash
+   pnpm dlx supabase secrets set EMAIL_FROM="{business} vía KomaDeck <hola@mail.tudominio.com>" INBOUND_DOMAIN=respuestas.tudominio.com RESEND_WEBHOOK_SECRET=whsec_...
+   ```
+5. Prueba: responde a un cliente desde la app; cuando conteste a ese email, su respuesta aparece en la conversación y te llega un aviso.
+
+> ⚠️ La forma exacta del webhook de recepción de Resend se ha programado con un adaptador tolerante (`email-inbound/handler.ts`, `parseInboundEvent`), pero no se ha podido probar contra Resend real. Al activar el nivel 3, envía un correo de prueba y revisa los logs de la función (**Supabase → Edge Functions → email-inbound → Logs**).
+
+### Simular la respuesta de un cliente (sin dominio)
+
+Recorre el camino real (webhook firmado → base de datos → push) sin necesitar dominio:
+
+```bash
+pnpm dlx supabase status   # copia la "service_role key"
+```
+
+```bash
+SUPABASE_SERVICE_ROLE_KEY=<service_role> pnpm --filter @komadeck/db simulate:reply -- --texto "¡Perfecto, el martes me va bien!"
+```
+
+Usa la conversación de correo más reciente (o `--conversacion <id>`). Necesita `supabase functions serve` en marcha y el mismo `RESEND_WEBHOOK_SECRET` en `supabase/functions/.env`. **Solo en local:** la clave service_role nunca debe salir de tu ordenador.
+
+## Notificaciones push (Expo)
+
+1. Crea una cuenta en https://expo.dev → **Create a project** → nombre `komadeck`.
+2. Copia el **ID** del proyecto en `apps/mobile/.env` → `EAS_PROJECT_ID=...` (no es secreto).
+3. Abre la app con un usuario y acepta el permiso de notificaciones (o **Ajustes → Notificaciones → Activar notificaciones**).
+4. Escríbete desde el chat o el formulario de la web: te llega el aviso, y al tocarlo se abre la conversación.
+
+Notas:
+
+- Las push necesitan un **móvil real**; en el simulador no funcionan.
+- **Android:** Expo Go no admite notificaciones push. Para probarlas hace falta una "versión de desarrollo" de la app (se prepara con EAS Build en la Fase 5). En iPhone puedes probar con Expo Go; si no te llegan, usa también la versión de desarrollo.
+- En **Ajustes → Notificaciones** eliges qué avisos recibir: mensajes, clientes nuevos y redes.
+- Al cerrar sesión, ese móvil deja de recibir avisos.
 
 ### Probar en local
 
@@ -224,8 +298,10 @@ pnpm dlx supabase secrets set ALLOWED_ORIGINS=https://tu-dominio.com
 ```
 
 ```bash
-pnpm dlx supabase functions deploy contact-submit --no-verify-jwt
+for f in contact-submit chat-start chat-send email-send email-inbound; do pnpm dlx supabase functions deploy $f --no-verify-jwt; done
 ```
+
+(Las funciones comprueban el token por su cuenta: los visitantes del chat usan sesiones anónimas y el webhook de Resend va firmado.)
 
 > Los esquemas de `packages/shared` se copian a `supabase/functions/_shared/komadeck` (Deno exige extensiones `.ts`). Si cambias un esquema, ejecuta `pnpm --filter @komadeck/db sync:shared`. Un test falla si la copia se queda desactualizada.
 
@@ -290,5 +366,4 @@ Los tokens viven en `packages/shared/src/tokens` y los usan la app y la web. Son
 
 ## Próximas fases
 
-- 🔜 **Fase 4:** chat en tiempo real, correo con Resend y notificaciones push.
 - 🔜 **Fase 5:** Claude (textos y respuestas sugeridas) y publicación en redes con Make (`MAKE_SETUP.md`), además de EAS Build.

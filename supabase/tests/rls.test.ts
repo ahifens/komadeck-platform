@@ -240,52 +240,57 @@ describe('visitante del chat (usuario anónimo)', () => {
     });
   });
 
-  it('escribe como cliente; business_id lo fija el servidor', async () => {
-    await as(db, visitor, async (q) => {
-      await q(
-        `insert into public.messages (conversation_id, business_id, author, body) values ($1, $2, 'client', 'Hola')`,
-        [
-          IDS.lumenChatConversation,
-          IDS.roble, // intento de falsear el negocio
-        ],
+  it('no puede insertar mensajes directamente (usa la Edge Function chat-send)', async () => {
+    for (const author of ['client', 'business']) {
+      await expectError(
+        as(db, visitor, (q) =>
+          q(
+            `insert into public.messages (conversation_id, business_id, author, body) values ($1, $2, $3, 'x')`,
+            [IDS.lumenChatConversation, IDS.lumen, author],
+          ),
+        ),
+        /row-level security/,
       );
+    }
+  });
+
+  it('visitor_send_message: solo en su conversación y business_id lo fija el servidor', async () => {
+    await as(db, { role: 'service_role' }, async (q) => {
       const r = await q<{ business_id: string }>(
-        `select business_id from public.messages where body = 'Hola' and conversation_id = $1`,
-        [IDS.lumenChatConversation],
+        `select * from public.visitor_send_message($1, $2, ' Hola ')`,
+        [IDS.lumenChatConversation, VISITOR],
       );
       expect(r.rows[0]?.business_id).toBe(IDS.lumen);
     });
-  });
-
-  it('no puede escribir como empresario ni en conversaciones ajenas', async () => {
     await expectError(
-      as(db, visitor, (q) =>
-        q(
-          `insert into public.messages (conversation_id, business_id, author, body) values ($1, $2, 'business', 'x')`,
-          [IDS.lumenChatConversation, IDS.lumen],
-        ),
+      as(db, { role: 'service_role' }, (q) =>
+        q(`select * from public.visitor_send_message($1, $2, 'x')`, [
+          IDS.lumenChatConversation,
+          STRANGER,
+        ]),
       ),
-      /row-level security/,
+      /no encontrada/,
     );
     await expectError(
-      as(db, stranger, (q) =>
-        q(
-          `insert into public.messages (conversation_id, business_id, author, body) values ($1, $2, 'client', 'x')`,
-          [IDS.lumenChatConversation, IDS.lumen],
-        ),
+      as(db, visitor, (q) =>
+        q(`select * from public.visitor_send_message($1, $2, 'x')`, [
+          IDS.lumenChatConversation,
+          VISITOR,
+        ]),
       ),
-      /row-level security/,
+      /permission denied/,
     );
   });
 
   it('el chat tiene límite de mensajes por minuto', async () => {
     await expectError(
-      as(db, visitor, async (q) => {
+      as(db, { role: 'service_role' }, async (q) => {
         for (let i = 0; i < 9; i++) {
-          await q(
-            `insert into public.messages (conversation_id, business_id, author, body) values ($1, $2, 'client', $3)`,
-            [IDS.lumenChatConversation, IDS.lumen, `spam ${i}`],
-          );
+          await q(`select * from public.visitor_send_message($1, $2, $3)`, [
+            IDS.lumenChatConversation,
+            VISITOR,
+            `spam ${i}`,
+          ]);
         }
       }),
       /Demasiados mensajes/,

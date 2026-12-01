@@ -54,3 +54,17 @@ deno_version = 2
 # Funciones públicas: no exigen JWT de usuario (se protegen con CORS, Zod y límites de envío).
 [functions.contact-submit]
 verify_jwt = false
+
+# Verifican el token dentro de la función (visitantes anónimos y empresarios).
+[functions.chat-start]
+verify_jwt = false
+
+[functions.chat-send]
+verify_jwt = false
+
+[functions.email-send]
+verify_jwt = false
+
+# Webhook de Resend: se protege con la firma (RESEND_WEBHOOK_SECRET).
+[functions.email-inbound]
+verify_jwt = false

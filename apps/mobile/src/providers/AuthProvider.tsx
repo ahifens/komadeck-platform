@@ -11,6 +11,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import type { BusinessRow } from '@komadeck/shared/types';
 import { supabase } from '@/lib/supabase';
+import { unregisterPush } from '@/lib/push';
 
 type AuthState = {
   /** true mientras se recupera la sesión guardada o se carga el negocio. */
@@ -66,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const queryClient = useQueryClient();
   const signOut = useCallback(async () => {
+    await unregisterPush().catch(() => {});
     await supabase.auth.signOut();
     setBusiness(null);
     queryClient.clear(); // no dejar datos del negocio anterior en memoria

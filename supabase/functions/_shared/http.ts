@@ -65,3 +65,9 @@ export async function readJson(
     return null;
   }
 }
+
+export function bearerToken(req: Request): string | null {
+  return req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1] ?? null;
+}
+
+export const TOO_MANY = 'Has enviado varios mensajes seguidos. Inténtalo de nuevo en un momento.';

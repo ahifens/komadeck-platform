@@ -11,7 +11,8 @@
     "./schemas": "./src/schemas/index.ts",
     "./types": "./src/types/index.ts",
     "./supabase": "./src/supabase/index.ts",
-    "./brand": "./src/brand/index.ts"
+    "./brand": "./src/brand/index.ts",
+    "./email": "./src/email/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

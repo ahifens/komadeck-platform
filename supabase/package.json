@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint tests scripts functions",
     "sync:shared": "node scripts/sync-shared.mjs",
-    "check:functions": "deno check functions/*/index.ts"
+    "check:functions": "node scripts/check-functions.mjs",
+    "simulate:reply": "node scripts/simulate-email-reply.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = join(here, '../../packages/shared/src');
 export const OUT = join(here, '../functions/_shared/komadeck');
-const FOLDERS = ['schemas', 'types'];
+const FOLDERS = ['schemas', 'types', 'email'];
 const HEADER =
   '// ⚠️ ARCHIVO GENERADO desde packages/shared. No lo edites: ejecuta `pnpm sync:shared`.\n';
 

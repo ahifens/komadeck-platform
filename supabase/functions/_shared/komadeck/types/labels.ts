@@ -1,5 +1,12 @@
 // ⚠️ ARCHIVO GENERADO desde packages/shared. No lo edites: ejecuta `pnpm sync:shared`.
-import type { Channel, ClientStatus, ContactOrigin, SocialNetwork, SocialStatus } from './database.ts';
+import type {
+  Channel,
+  ClientStatus,
+  ContactOrigin,
+  DeliveryStatus,
+  SocialNetwork,
+  SocialStatus,
+} from './database.ts';
 
 /** Etiquetas en español (tuteo) para los valores de la base de datos. */
 export const clientStatusLabels: Record<ClientStatus, string> = {
@@ -53,3 +60,9 @@ export const suggestedSectors = [
   'Ilustración',
   'Otro',
 ] as const;
+
+export const deliveryStatusLabels: Record<DeliveryStatus, string> = {
+  sent: 'Enviado',
+  simulated: 'Simulado (no enviado)',
+  failed: 'No se pudo enviar',
+};
