@@ -1,0 +1,8 @@
+node_modules
+.next
+dist
+.expo
+.turbo
+pnpm-lock.yaml
+supabase/.temp
+*.sql

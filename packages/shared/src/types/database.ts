@@ -1,0 +1,212 @@
+/**
+ * Tipos de la base de datos en el formato de `supabase gen types typescript`.
+ * Si cambias migraciones, regénéralos con:
+ *   pnpm supabase gen types typescript --local > packages/shared/src/types/database.ts
+ * (y vuelve a añadir los alias del final).
+ */
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type Timestamps = { created_at: string };
+
+type Table<Row, Required extends keyof Row, Ro extends keyof Row = never> = {
+  Row: Row;
+  Insert: Pick<Row, Required> & Partial<Omit<Row, Required | Ro>>;
+  Update: Partial<Omit<Row, Ro>>;
+  Relationships: [];
+};
+
+export type ClientStatus = 'new' | 'in_conversation' | 'quote_sent' | 'client' | 'lost';
+export type ContactOrigin = 'chat' | 'form' | 'email' | 'manual';
+export type Channel = 'chat' | 'email';
+export type MessageAuthor = 'client' | 'business';
+export type SocialNetwork = 'instagram' | 'facebook' | 'linkedin';
+export type SocialStatus = 'pending' | 'published' | 'error';
+
+export type NotificationSettings = { messages: boolean; new_clients: boolean; social: boolean };
+export type SocialLinks = Partial<Record<SocialNetwork | 'tiktok' | 'x' | 'youtube', string>>;
+export type Attachment = { path: string; name: string; mime: string; size: number };
+
+export type BusinessRow = Timestamps & {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  tagline: string | null;
+  description: string | null;
+  logo_url: string | null;
+  cover_url: string | null;
+  sector: string | null;
+  city: string | null;
+  contact_email: string | null;
+  phone: string | null;
+  website: string | null;
+  social_links: SocialLinks;
+  connected_networks: SocialNetwork[];
+  notification_settings: NotificationSettings;
+  published: boolean;
+  is_demo: boolean;
+  updated_at: string;
+};
+
+export type PublicBusinessRow = Pick<
+  BusinessRow,
+  | 'id'
+  | 'name'
+  | 'slug'
+  | 'tagline'
+  | 'description'
+  | 'logo_url'
+  | 'cover_url'
+  | 'sector'
+  | 'city'
+  | 'contact_email'
+  | 'phone'
+  | 'website'
+  | 'social_links'
+  | 'is_demo'
+  | 'created_at'
+>;
+
+export type WorkRow = Timestamps & {
+  id: string;
+  business_id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  category: string | null;
+  published: boolean;
+  published_at: string | null;
+  publish_to_social: boolean;
+  social_text: string | null;
+  updated_at: string;
+};
+
+export type WorkImageRow = Timestamps & {
+  id: string;
+  work_id: string;
+  business_id: string;
+  storage_path: string;
+  width: number | null;
+  height: number | null;
+  alt: string | null;
+  position: number;
+};
+
+export type ClientRow = Timestamps & {
+  id: string;
+  business_id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  status: ClientStatus;
+  notes: string | null;
+  origin: ContactOrigin;
+  last_contact_at: string | null;
+  updated_at: string;
+};
+
+export type ClientWorkRow = Timestamps & {
+  client_id: string;
+  work_id: string;
+  business_id: string;
+};
+
+export type ConversationRow = Timestamps & {
+  id: string;
+  business_id: string;
+  client_id: string;
+  channel: Channel;
+  subject: string | null;
+  visitor_id: string | null;
+  reply_token: string;
+  last_message_at: string;
+  last_message_preview: string | null;
+  unread_count: number;
+};
+
+export type MessageRow = Timestamps & {
+  id: string;
+  conversation_id: string;
+  business_id: string;
+  author: MessageAuthor;
+  body: string;
+  attachments: Attachment[];
+  email_message_id: string | null;
+  read_at: string | null;
+};
+
+export type SocialPostRow = Timestamps & {
+  id: string;
+  work_id: string;
+  business_id: string;
+  network: SocialNetwork;
+  status: SocialStatus;
+  text: string | null;
+  url: string | null;
+  external_id: string | null;
+  error: string | null;
+  updated_at: string;
+};
+
+export type PushTokenRow = Timestamps & {
+  id: string;
+  user_id: string;
+  business_id: string;
+  token: string;
+  platform: 'ios' | 'android' | 'web' | null;
+  last_seen_at: string;
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      businesses: Table<
+        BusinessRow,
+        'owner_id' | 'name' | 'slug',
+        'id' | 'created_at' | 'updated_at'
+      >;
+      works: Table<WorkRow, 'business_id' | 'title' | 'slug', 'id' | 'created_at' | 'updated_at'>;
+      work_images: Table<
+        WorkImageRow,
+        'work_id' | 'business_id' | 'storage_path',
+        'id' | 'created_at'
+      >;
+      clients: Table<ClientRow, 'business_id' | 'name', 'id' | 'created_at' | 'updated_at'>;
+      client_works: Table<ClientWorkRow, 'client_id' | 'work_id' | 'business_id', 'created_at'>;
+      conversations: Table<
+        ConversationRow,
+        'business_id' | 'client_id' | 'channel',
+        'id' | 'created_at' | 'reply_token'
+      >;
+      messages: Table<MessageRow, 'conversation_id' | 'author' | 'body', 'id' | 'created_at'> & {
+        // business_id lo rellena un trigger; se puede omitir al insertar.
+        Insert: { business_id?: string };
+      };
+      social_posts: Table<
+        SocialPostRow,
+        'work_id' | 'business_id' | 'network',
+        'id' | 'created_at' | 'updated_at'
+      >;
+      push_tokens: Table<PushTokenRow, 'user_id' | 'business_id' | 'token', 'id' | 'created_at'>;
+    };
+    Views: {
+      public_businesses: { Row: PublicBusinessRow; Relationships: [] };
+    };
+    Functions: {
+      mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
+      hit_rate_limit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number };
+        Returns: boolean;
+      };
+    };
+    Enums: {
+      client_status: ClientStatus;
+      contact_origin: ContactOrigin;
+      channel: Channel;
+      message_author: MessageAuthor;
+      social_network: SocialNetwork;
+      social_status: SocialStatus;
+    };
+    CompositeTypes: Record<string, never>;
+  };
+};

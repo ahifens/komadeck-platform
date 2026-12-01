@@ -1,0 +1,95 @@
+import { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
+import { ThemeProvider, useTheme } from '@/theme';
+import { AuthProvider, useAuth } from '@/providers/AuthProvider';
+import { ErrorState, LoadingState, Screen } from '@/components/ui';
+import { isConfigured } from '@/lib/env';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    PlusJakartaSans_800ExtraBold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function RootNavigator() {
+  const t = useTheme();
+  const { initializing, session, business, businessError, refreshBusiness } = useAuth();
+
+  if (!isConfigured) {
+    return (
+      <Screen scroll={false}>
+        <ErrorState message="Falta configurar Supabase. Copia apps/mobile/.env.example a .env y rellena la URL y la clave pública." />
+      </Screen>
+    );
+  }
+  if (initializing) {
+    return (
+      <Screen scroll={false}>
+        <LoadingState />
+      </Screen>
+    );
+  }
+  if (session && businessError) {
+    return (
+      <Screen scroll={false}>
+        <ErrorState message="No hemos podido cargar tu negocio." onRetry={refreshBusiness} />
+      </Screen>
+    );
+  }
+
+  const signedIn = !!session;
+  const hasBusiness = !!business;
+
+  return (
+    <>
+      <StatusBar style={t.name === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: t.colors.background },
+        }}
+      >
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !hasBusiness}>
+          <Stack.Screen name="(onboarding)" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && hasBusiness}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Screen name="reset-password" options={{ presentation: 'modal' }} />
+      </Stack>
+    </>
+  );
+}

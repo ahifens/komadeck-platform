@@ -1,0 +1,16 @@
+node_modules/
+.turbo/
+dist/
+.next/
+.expo/
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+supabase/.temp/
+supabase/.branches/
+apps/mobile/ios/
+apps/mobile/android/
+*.tsbuildinfo
+next-env.d.ts
