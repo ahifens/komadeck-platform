@@ -43,6 +43,7 @@ komadeck/
 │  ├─ functions/         Edge Functions (Deno): contacto, chat, correo, push, Claude y Make
 │  └─ scripts/           sync-shared: copia los esquemas Zod de packages/shared a las funciones
 ├─ MAKE_SETUP.md         Guía paso a paso del escenario de Make
+├─ DEMO.md               Guion de la demo (12 min) con planes B
 ├─ render.yaml           Despliegue de la web en Render (opcional)
 ├─ turbo.json            Orquestación de tareas (Turborepo)
 └─ pnpm-workspace.yaml
