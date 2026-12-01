@@ -1,6 +1,6 @@
 // Edge Function: enviar un trabajo a Make para publicarlo en redes.
 // Secretos: MAKE_WEBHOOK_URL, MAKE_CALLBACK_SECRET, WEB_URL.
-import { createAdminClient, userFromToken } from '../_shared/supabase-admin.ts';
+import { createAdminClient, membershipOf, userFromToken } from '../_shared/supabase-admin.ts';
 import { hmacHex } from '../_shared/hmac.ts';
 import { handleSocialPublish, type Network, type WorkForSocial } from './handler.ts';
 
@@ -21,7 +21,6 @@ type WorkRow = Omit<WorkForSocial, 'imageUrls' | 'business' | 'existing'> & {
     id: string;
     name: string;
     slug: string;
-    owner_id: string;
     connected_networks: Network[];
   };
   work_images: { storage_path: string; position: number }[];
@@ -35,12 +34,12 @@ Deno.serve((req) =>
       const { data } = await admin
         .from('works')
         .select(
-          'id, title, description, social_text, slug, published, publish_to_social, businesses!inner(id, name, slug, owner_id, connected_networks), work_images(storage_path, position), social_posts(network, status)',
+          'id, title, description, social_text, slug, published, publish_to_social, businesses!inner(id, name, slug, connected_networks), work_images(storage_path, position), social_posts(network, status)',
         )
         .eq('id', workId)
         .maybeSingle();
       const w = data as unknown as WorkRow | null;
-      if (!w || w.businesses.owner_id !== userId) return null;
+      if (!w || (await membershipOf(admin, userId))?.business_id !== w.businesses.id) return null; // solo su equipo
       return {
         id: w.id,
         title: w.title,

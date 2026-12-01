@@ -218,6 +218,7 @@ KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
 | `ai-reply-suggest` | App (conversación)                            | Claude redacta un borrador de respuesta (nunca se envía solo)                 |
 | `social-publish`   | App (al guardar un trabajo)                   | Envía el trabajo al escenario de Make                                         |
 | `social-callback`  | Make                                          | Actualiza el estado de cada red y avisa al empresario                         |
+| `team-invite`      | App (Ajustes → Equipo)                        | Envía el email de invitación al equipo (o lo simula)                          |
 
 Todos los mensajes de clientes entran por estas funciones (los visitantes no pueden escribir directamente en la base de datos), así que todos generan aviso y pasan el antispam.
 
@@ -307,7 +308,7 @@ pnpm dlx supabase secrets set ALLOWED_ORIGINS=https://tu-dominio.com
 ```
 
 ```bash
-for f in contact-submit chat-start chat-send email-send email-inbound ai-social-text ai-reply-suggest social-publish social-callback; do pnpm dlx supabase functions deploy $f --no-verify-jwt; done
+for f in contact-submit chat-start chat-send email-send email-inbound ai-social-text ai-reply-suggest social-publish social-callback team-invite; do pnpm dlx supabase functions deploy $f --no-verify-jwt; done
 ```
 
 (Las funciones comprueban el token por su cuenta: los visitantes del chat usan sesiones anónimas y el webhook de Resend va firmado.)
@@ -335,6 +336,38 @@ El archivo `render.yaml` ya está preparado.
 3. Pon esa URL en `ALLOWED_ORIGINS` y `WEB_URL` (secretos de las funciones) y en `EXPO_PUBLIC_WEB_URL` (app).
 
 > En el plan gratuito, Render "duerme" la web si nadie la visita en un rato: la primera visita tarda unos 30–60 s. Ábrela un minuto antes de una presentación.
+
+## Equipos: varias personas en la misma empresa
+
+Cada persona entra en la **misma app** con **su propia cuenta**, y todos trabajan sobre los datos de la misma empresa.
+
+| Rol               | Puede                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| **Dueño**         | Todo: editar el negocio, invitar y quitar a cualquiera, cambiar roles. No puede salir del equipo |
+| **Administrador** | Editar el negocio y las redes, invitar y quitar **empleados**                                    |
+| **Empleado**      | Trabajos, clientes y mensajes. No edita el negocio ni el equipo. Puede salir                     |
+
+### Invitar a un empleado
+
+1. **Ajustes → Equipo → Invitar a alguien**: email y rol. Le llega un correo con los pasos (o, sin Resend, la invitación se crea igual y se lo dices tú).
+2. La persona instala la app y **se registra con ese mismo email**.
+3. Antes del asistente de alta ve «Te han invitado a … → **Unirme**». Si prefiere, puede crear su propio negocio.
+
+Cada cuenta pertenece a una sola empresa. Las invitaciones caducan a los 14 días, y en **Equipo** se ven las pendientes y se pueden cancelar.
+
+Los avisos push de mensajes y clientes nuevos llegan a los móviles de **todo el equipo**.
+
+Usuario de demostración: `equipo@demo.komadeck.app` / `demo-komadeck-2026` (empleada de Estudio Lumen). También hay una invitación pendiente para `invitado@demo.komadeck.app`: regístrate con ese email para probar el «Unirme».
+
+### Tarifa por miembros
+
+- El plan base incluye **5 miembros** (dueño incluido). Cada miembro extra cuesta **2 € al mes**.
+- En **Equipo** se ve el uso, por ejemplo «7 miembros · 2 extra · 4,00 €/mes», y al invitar por encima del límite la app pide confirmación mostrando el coste.
+- El precio y el límite están en la tabla `pricing` y solo se cambian desde Supabase (SQL Editor), nunca desde la app:
+  ```sql
+  update public.pricing set included_members = 5, extra_member_cents = 200;
+  ```
+- ⚠️ **Esto calcula y muestra el coste, pero no cobra.** Para cobrar hace falta una pasarela de pago (por ejemplo, Stripe con suscripciones por cantidad).
 
 ## Claude (sugerencias con IA)
 
@@ -445,10 +478,11 @@ Genera un APK instalable para compartir. Para las tiendas: `eas build --profile 
 
 `supabase/seed.sql` crea **2 negocios ficticios**, marcados con `is_demo = true` y "(demo)" en el nombre:
 
-| Negocio                                        | Slug                 | Usuario                   | Contraseña           |
-| ---------------------------------------------- | -------------------- | ------------------------- | -------------------- |
-| Estudio Lumen (demo), interiorismo en Valencia | `estudio-lumen-demo` | `lumen@demo.komadeck.app` | `demo-komadeck-2026` |
-| Taller Roble (demo), carpintería en Bilbao     | `taller-roble-demo`  | `roble@demo.komadeck.app` | `demo-komadeck-2026` |
+| Negocio                                        | Slug                 | Usuario                    | Contraseña           |
+| ---------------------------------------------- | -------------------- | -------------------------- | -------------------- |
+| Estudio Lumen (demo), interiorismo en Valencia | `estudio-lumen-demo` | `lumen@demo.komadeck.app`  | `demo-komadeck-2026` |
+| Taller Roble (demo), carpintería en Bilbao     | `taller-roble-demo`  | `roble@demo.komadeck.app`  | `demo-komadeck-2026` |
+| Empleada de Estudio Lumen (rol empleado)       | —                    | `equipo@demo.komadeck.app` | `demo-komadeck-2026` |
 
 Las imágenes de demostración son ilustraciones con el sello "DEMO", generadas por `apps/web/scripts/generate-demo-images.mjs` y servidas desde `apps/web/public/demo/`. Incluyen trabajos (uno en borrador), clientes en distintos estados, conversaciones de chat y correo, y publicaciones en redes con estados _publicado_, _error_ y _pendiente_. **No cargues el seed en producción.**
 

@@ -10,8 +10,8 @@ type Row = { icon: keyof typeof Ionicons.glyphMap; label: string; description: s
 
 export default function SettingsScreen() {
   const t = useTheme();
-  const { business, session, signOut } = useAuth();
-  const rows: Row[] = [
+  const { business, session, signOut, isManager } = useAuth();
+  const managerRows: Row[] = [
     {
       icon: 'storefront-outline',
       label: 'Perfil del negocio',
@@ -23,6 +23,18 @@ export default function SettingsScreen() {
       label: 'Redes',
       description: 'Enlaces y publicación automática',
       href: '/settings/networks',
+    },
+  ];
+  const rows: Row[] = [
+    // Perfil y redes solo para dueño y administradores.
+    ...(isManager ? managerRows : []),
+    {
+      icon: 'people-circle-outline',
+      label: 'Equipo',
+      description: isManager
+        ? 'Invita a tus empleados y gestiona sus permisos'
+        : 'Quién trabaja contigo',
+      href: '/settings/team',
     },
     {
       icon: 'notifications-outline',

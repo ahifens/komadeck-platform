@@ -21,12 +21,8 @@ export async function POST(req: Request) {
       });
       const { data: user } = await sb.auth.getUser(token);
       if (!user.user) return null;
-      // RLS: con el token del usuario solo se ve su propio negocio.
-      const { data } = await sb
-        .from('businesses')
-        .select('slug')
-        .eq('owner_id', user.user.id)
-        .maybeSingle();
+      // RLS: con el token del usuario solo se ve la empresa de su equipo (dueño o empleado).
+      const { data } = await sb.from('businesses').select('slug').maybeSingle();
       return data?.slug ?? null;
     },
   });

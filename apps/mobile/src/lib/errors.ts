@@ -22,6 +22,8 @@ export function friendlyError(error: unknown): string {
     return 'La contraseña no cumple los requisitos de seguridad.';
   if (msg.includes('rate limit') || code === 'over_request_rate_limit')
     return 'Demasiados intentos. Espera un momento y vuelve a probar.';
+  // Mensajes propios de la base de datos (ya en español): se muestran tal cual.
+  if (code === '23505' && !msg.startsWith('duplicate key')) return raw;
   if (code === '23505' && msg.includes('slug')) return 'Esa dirección ya está en uso. Elige otra.';
   if (code === '23505') return 'Ya existe un registro con esos datos.';
   if (msg.includes('network request failed') || msg.includes('fetch failed'))

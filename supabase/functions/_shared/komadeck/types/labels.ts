@@ -1,5 +1,6 @@
 // ⚠️ ARCHIVO GENERADO desde packages/shared. No lo edites: ejecuta `pnpm sync:shared`.
 import type {
+  BusinessRole,
   Channel,
   ClientStatus,
   ContactOrigin,
@@ -66,3 +67,20 @@ export const deliveryStatusLabels: Record<DeliveryStatus, string> = {
   simulated: 'Simulado (no enviado)',
   failed: 'No se pudo enviar',
 };
+
+export const businessRoleLabels: Record<BusinessRole, string> = {
+  owner: 'Dueño',
+  admin: 'Administrador',
+  member: 'Empleado',
+};
+
+export const businessRoleDescriptions: Record<BusinessRole, string> = {
+  owner: 'Todo, incluido el equipo y los roles',
+  admin: 'Todo menos cambiar roles: edita el negocio e invita empleados',
+  member: 'Trabajos, clientes y mensajes',
+};
+
+/** "2,00 €" a partir de céntimos. */
+export function formatMoney(cents: number, currency = 'EUR'): string {
+  return new Intl.NumberFormat('es-ES', { style: 'currency', currency }).format(cents / 100);
+}

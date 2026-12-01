@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { businessRoleLabels } from '@komadeck/shared/types';
+import { useAcceptInvitation, useMyInvitations } from '@/api/team';
+import { LoadingState } from '@/components/ui';
 import { Switch, View } from 'react-native';
 import { socialNetworkLabels, socialNetworks, suggestedSectors } from '@komadeck/shared/types';
 import type { SocialNetwork } from '@komadeck/shared/types';
@@ -17,7 +20,7 @@ import { friendlyError } from '@/lib/errors';
 import { env } from '@/lib/env';
 import { useTheme } from '@/theme';
 
-export default function OnboardingScreen() {
+function BusinessWizard() {
   const t = useTheme();
   const { session, refreshBusiness, signOut } = useAuth();
   const [step, setStep] = useState(0);
@@ -299,6 +302,58 @@ export default function OnboardingScreen() {
         ) : (
           <Button title="Cerrar sesión" variant="ghost" onPress={signOut} />
         )}
+      </View>
+    </Screen>
+  );
+}
+
+/**
+ * Alta: si alguien ha invitado a este email, primero se ofrece unirse a su empresa.
+ * Si no, o si prefiere crear la suya, se muestra el asistente de alta del negocio.
+ */
+export default function OnboardingScreen() {
+  const t = useTheme();
+  const { session, signOut } = useAuth();
+  const invitations = useMyInvitations(!!session);
+  const accept = useAcceptInvitation();
+  const [createOwn, setCreateOwn] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (invitations.isPending) return <LoadingState label="Comprobando invitaciones…" />;
+  if (createOwn || !invitations.data?.length) return <BusinessWizard />;
+
+  return (
+    <Screen>
+      <Text variant="h2">Te han invitado</Text>
+      <Text muted>
+        Únete a la empresa con tu cuenta ({session?.user.email}) para trabajar en su app.
+      </Text>
+      {invitations.data.map((inv) => (
+        <Card key={inv.id} style={{ gap: 10 }}>
+          <Text variant="h3">{inv.business_name}</Text>
+          <Text variant="small" muted>
+            {inv.invited_by_name ? `${inv.invited_by_name} te invita` : 'Te invitan'} como{' '}
+            {businessRoleLabels[inv.role].toLowerCase()}.
+          </Text>
+          <Button
+            title="Unirme"
+            variant="primary"
+            loading={accept.isPending && accept.variables === inv.id}
+            onPress={() => {
+              setError(null);
+              accept.mutate(inv.id, { onError: (e) => setError(friendlyError(e)) });
+            }}
+          />
+        </Card>
+      ))}
+      {error ? (
+        <Text color={t.colors.danger} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
+      <View style={{ gap: 10, marginTop: 'auto' }}>
+        <Button title="No, quiero crear mi propio negocio" onPress={() => setCreateOwn(true)} />
+        <Button title="Cerrar sesión" variant="ghost" onPress={signOut} />
       </View>
     </Screen>
   );

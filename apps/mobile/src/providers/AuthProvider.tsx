@@ -9,7 +9,7 @@ import {
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
-import type { BusinessRow } from '@komadeck/shared/types';
+import type { BusinessRole, BusinessRow } from '@komadeck/shared/types';
 import { supabase } from '@/lib/supabase';
 import { unregisterPush } from '@/lib/push';
 
@@ -18,6 +18,10 @@ type AuthState = {
   initializing: boolean;
   session: Session | null;
   business: BusinessRow | null;
+  /** Rol en el equipo de la empresa (null si aún no pertenece a ninguna). */
+  role: BusinessRole | null;
+  /** Dueño o administrador: puede editar el negocio e invitar. */
+  isManager: boolean;
   businessError: string | null;
   refreshBusiness: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -29,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [business, setBusiness] = useState<BusinessRow | null>(null);
+  const [role, setRole] = useState<BusinessRole | null>(null);
   const [businessLoaded, setBusinessLoaded] = useState(false);
   const [businessError, setBusinessError] = useState<string | null>(null);
 
@@ -46,17 +51,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadBusiness = useCallback(async () => {
     if (!userId) {
       setBusiness(null);
+      setRole(null);
       setBusinessLoaded(true);
       return;
     }
     setBusinessError(null);
-    const { data, error } = await supabase
-      .from('businesses')
-      .select('*')
-      .eq('owner_id', userId)
+    // La empresa de su equipo (sea dueño o empleado). La RLS solo deja ver esa.
+    const { data: member, error } = await supabase
+      .from('business_members')
+      .select('business_id, role')
+      .eq('user_id', userId)
       .maybeSingle();
+    let data: BusinessRow | null = null;
+    if (!error && member) {
+      const r = await supabase
+        .from('businesses')
+        .select('*')
+        .eq('id', member.business_id)
+        .maybeSingle();
+      if (r.error) setBusinessError(r.error.message);
+      data = r.data ?? null;
+    }
     if (error) setBusinessError(error.message);
-    setBusiness(data ?? null);
+    setBusiness(data);
+    setRole(data ? (member?.role ?? null) : null);
     setBusinessLoaded(true);
   }, [userId]);
 
@@ -70,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await unregisterPush().catch(() => {});
     await supabase.auth.signOut();
     setBusiness(null);
+    setRole(null);
     queryClient.clear(); // no dejar datos del negocio anterior en memoria
   }, [queryClient]);
 
@@ -78,6 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       initializing: !sessionLoaded || (!!userId && !businessLoaded),
       session,
       business,
+      role,
+      isManager: role === 'owner' || role === 'admin',
       businessError,
       refreshBusiness: loadBusiness,
       signOut,
@@ -88,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       businessLoaded,
       session,
       business,
+      role,
       businessError,
       loadBusiness,
       signOut,

@@ -1,6 +1,11 @@
 // Edge Function: sugerencias de texto para redes con Claude. Secreto: ANTHROPIC_API_KEY.
 import { askClaudeJson } from '../_shared/claude.ts';
-import { createAdminClient, rateLimiter, userFromToken } from '../_shared/supabase-admin.ts';
+import {
+  createAdminClient,
+  membershipOf,
+  rateLimiter,
+  userFromToken,
+} from '../_shared/supabase-admin.ts';
 import { handleAiSocial } from './handler.ts';
 
 const admin = createAdminClient();
@@ -13,7 +18,11 @@ Deno.serve((req) =>
       const { data } = await admin
         .from('businesses')
         .select('name, sector, city, tagline, connected_networks')
-        .eq('owner_id', userId)
+        .eq(
+          'id',
+          (await membershipOf(admin, userId))?.business_id ??
+            '00000000-0000-0000-0000-000000000000',
+        )
         .maybeSingle();
       return data
         ? {

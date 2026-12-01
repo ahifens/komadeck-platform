@@ -11,10 +11,12 @@ type BusinessPatch = Partial<
 >;
 
 export function useUpdateBusiness() {
-  const { business, refreshBusiness } = useAuth();
+  const { business, refreshBusiness, isManager } = useAuth();
   return useMutation({
     mutationFn: async (patch: BusinessPatch) => {
       if (!business) throw new Error('Sin negocio');
+      if (!isManager)
+        throw new Error('Solo el dueño o un administrador pueden cambiar los datos del negocio.');
       const { error } = await supabase.from('businesses').update(patch).eq('id', business.id);
       if (error) throw error;
       const slugChanged = patch.slug && patch.slug !== business.slug;
@@ -26,7 +28,7 @@ export function useUpdateBusiness() {
 
 /** Sube logo o portada al bucket "logos" y guarda la ruta en el negocio. */
 export function useUploadBrandImage() {
-  const { business, refreshBusiness } = useAuth();
+  const { business, refreshBusiness, isManager } = useAuth();
   return useMutation({
     mutationFn: async ({
       kind,
@@ -40,6 +42,8 @@ export function useUploadBrandImage() {
       height: number;
     }) => {
       if (!business) throw new Error('Sin negocio');
+      if (!isManager)
+        throw new Error('Solo el dueño o un administrador pueden cambiar el logo y la portada.');
       const img = await compressImage(uri, width, height);
       const path = `${business.id}/${kind}-${Crypto.randomUUID()}.jpg`;
       await uploadToBucket('logos', path, img.uri);

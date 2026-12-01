@@ -1,6 +1,6 @@
 // Edge Function: respuesta del empresario por correo con Resend.
 // Secretos: RESEND_API_KEY (opcional: sin ella, modo simulado), EMAIL_FROM, INBOUND_DOMAIN (opcional), WEB_URL.
-import { createAdminClient, userFromToken } from '../_shared/supabase-admin.ts';
+import { createAdminClient, membershipOf, userFromToken } from '../_shared/supabase-admin.ts';
 import { sendWithResend } from '../_shared/resend.ts';
 import { handleEmailSend, type ConversationContext } from './handler.ts';
 
@@ -10,7 +10,7 @@ type ConvRow = {
   subject: string | null;
   reply_token: string;
   channel: 'chat' | 'email';
-  businesses: { name: string; slug: string; contact_email: string | null; owner_id: string };
+  businesses: { name: string; slug: string; contact_email: string | null };
   clients: { name: string; email: string | null };
 };
 
@@ -24,12 +24,12 @@ Deno.serve((req) =>
       const { data: conv } = await admin
         .from('conversations')
         .select(
-          'id, business_id, client_id, subject, reply_token, channel, businesses!inner(name, slug, contact_email, owner_id), clients!inner(name, email)',
+          'id, business_id, client_id, subject, reply_token, channel, businesses!inner(name, slug, contact_email), clients!inner(name, email)',
         )
         .eq('id', conversationId)
         .maybeSingle();
       const c = conv as unknown as ConvRow | null;
-      if (!c || c.businesses.owner_id !== userId) return null; // solo el dueño del negocio
+      if (!c || (await membershipOf(admin, userId))?.business_id !== c.business_id) return null; // solo su equipo
       const { data: last } = await admin
         .from('messages')
         .select('email_message_id')

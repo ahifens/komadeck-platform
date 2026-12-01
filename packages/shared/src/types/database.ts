@@ -22,6 +22,7 @@ export type MessageAuthor = 'client' | 'business';
 export type SocialNetwork = 'instagram' | 'facebook' | 'linkedin';
 export type SocialStatus = 'pending' | 'published' | 'error';
 export type DeliveryStatus = 'sent' | 'simulated' | 'failed';
+export type BusinessRole = 'owner' | 'admin' | 'member';
 
 export type NotificationSettings = { messages: boolean; new_clients: boolean; social: boolean };
 export type SocialLinks = Partial<Record<SocialNetwork | 'tiktok' | 'x' | 'youtube', string>>;
@@ -175,6 +176,52 @@ export type PushTokenRow = Timestamps & {
   last_seen_at: string;
 };
 
+export type BusinessMemberRow = Timestamps & {
+  business_id: string;
+  user_id: string;
+  role: BusinessRole;
+  email: string | null;
+  full_name: string | null;
+};
+
+export type BusinessInvitationRow = Timestamps & {
+  id: string;
+  business_id: string;
+  email: string;
+  role: BusinessRole;
+  invited_by: string | null;
+  expires_at: string;
+  accepted_at: string | null;
+};
+
+export type PricingRow = {
+  id: boolean;
+  included_members: number;
+  extra_member_cents: number;
+  currency: string;
+  period: 'month' | 'year';
+};
+
+export type TeamUsage = {
+  members: number;
+  pending_invitations: number;
+  included_members: number;
+  extra_members: number;
+  extra_member_cents: number;
+  extra_total_cents: number;
+  currency: string;
+  period: 'month' | 'year';
+};
+
+export type MyInvitation = {
+  id: string;
+  business_id: string;
+  business_name: string;
+  role: BusinessRole;
+  invited_by_name: string | null;
+  expires_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -206,6 +253,13 @@ export type Database = {
         'id' | 'created_at' | 'updated_at'
       >;
       push_tokens: Table<PushTokenRow, 'user_id' | 'business_id' | 'token', 'id' | 'created_at'>;
+      business_members: Table<BusinessMemberRow, 'business_id' | 'user_id', 'created_at'>;
+      business_invitations: Table<
+        BusinessInvitationRow,
+        'business_id' | 'email',
+        'id' | 'created_at'
+      >;
+      pricing: Table<PricingRow, never>;
     };
     Views: {
       public_businesses: { Row: PublicBusinessRow; Relationships: [] };
@@ -263,6 +317,16 @@ export type Database = {
           duplicate: boolean;
         }[];
       };
+      invite_member: {
+        Args: { p_email: string; p_role?: BusinessRole };
+        Returns: BusinessInvitationRow;
+      };
+      my_invitations: { Args: Record<string, never>; Returns: MyInvitation[] };
+      accept_invitation: { Args: { p_invitation_id: string }; Returns: string };
+      remove_member: { Args: { p_user_id: string }; Returns: undefined };
+      set_member_role: { Args: { p_user_id: string; p_role: BusinessRole }; Returns: undefined };
+      leave_business: { Args: Record<string, never>; Returns: undefined };
+      team_usage: { Args: Record<string, never>; Returns: TeamUsage[] };
       register_push_token: { Args: { p_token: string; p_platform: string }; Returns: undefined };
       unregister_push_token: { Args: { p_token: string }; Returns: undefined };
       directory_facets: {
@@ -277,6 +341,7 @@ export type Database = {
       message_author: MessageAuthor;
       social_network: SocialNetwork;
       social_status: SocialStatus;
+      business_role: BusinessRole;
     };
     CompositeTypes: Record<string, never>;
   };
