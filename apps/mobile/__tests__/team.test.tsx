@@ -16,6 +16,8 @@ const usage = (o: Partial<TeamUsage> = {}): TeamUsage => ({
   extra_members: 0,
   extra_member_cents: 200,
   extra_total_cents: 0,
+  base_plan_cents: 1500,
+  total_cents: 1500,
   currency: 'EUR',
   period: 'month',
   ...o,
@@ -27,15 +29,21 @@ describe('tarifa del equipo', () => {
   it('resume el uso dentro de lo incluido', () => {
     const s = usageSummary(usage());
     expect(s.title).toBe('3 de 5 miembros incluidos');
-    expect(eur(s.detail)).toBe('Te quedan 2 sin coste. Después, 2,00 €/mes por miembro.');
+    expect(eur(s.detail)).toBe(
+      'Plan base 15,00 €/mes. Te quedan 2 sin coste extra; después, 2,00 €/mes por miembro.',
+    );
+    expect(eur(s.total)).toBe('Total: 15,00 €/mes');
   });
 
   it('muestra el coste extra a partir del sexto', () => {
-    const s = usageSummary(usage({ members: 7, extra_members: 2, extra_total_cents: 400 }));
+    const s = usageSummary(
+      usage({ members: 7, extra_members: 2, extra_total_cents: 400, total_cents: 1900 }),
+    );
     expect(s.title).toBe('7 miembros · 2 extra');
     expect(eur(s.detail)).toBe(
-      'Coste extra: 4,00 €/mes (2,00 € por cada miembro por encima de 5).',
+      'Plan base 15,00 €/mes + 4,00 €/mes por 2 miembros por encima de 5 (2,00 € cada uno).',
     );
+    expect(eur(s.total)).toBe('Total: 19,00 €/mes');
   });
 
   it('avisa antes de invitar si la persona supera lo incluido (contando pendientes)', () => {
@@ -139,6 +147,7 @@ describe('TeamScreen', () => {
     mockInvite.mockResolvedValue({ delivery: 'sent' });
     await wrap();
     expect(screen.getByText('2 de 5 miembros incluidos')).toBeTruthy();
+    expect(screen.getByText(/Total: 15,00/)).toBeTruthy();
     expect(screen.getByText('Lucía (tú)')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Email'), 'Ivan@Example.com');
     await fireEvent.press(screen.getByText('Administrador'));

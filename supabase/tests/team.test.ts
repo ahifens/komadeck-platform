@@ -303,7 +303,13 @@ describe('tarifa por miembros', () => {
       );
     }
     const u = await usage(owner);
-    expect(u).toMatchObject({ members: 8, extra_members: 3, extra_total_cents: 600 });
+    expect(u).toMatchObject({
+      members: 8,
+      extra_members: 3,
+      extra_total_cents: 600,
+      base_plan_cents: 1500,
+      total_cents: 2100,
+    });
     // Roble no paga nada por el equipo de Lumen.
     expect(await usage(robleOwner)).toMatchObject({ members: 1, extra_members: 0 });
   });

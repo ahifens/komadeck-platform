@@ -361,11 +361,11 @@ Usuario de demostración: `equipo@demo.komadeck.app` / `demo-komadeck-2026` (emp
 
 ### Tarifa por miembros
 
-- El plan base incluye **5 miembros** (dueño incluido). Cada miembro extra cuesta **2 € al mes**.
-- En **Equipo** se ve el uso, por ejemplo «7 miembros · 2 extra · 4,00 €/mes», y al invitar por encima del límite la app pide confirmación mostrando el coste.
+- **Plan base: 15 € al mes**, con **5 miembros** incluidos (dueño incluido). Cada miembro extra cuesta **2 € al mes**.
+- En **Equipo** se ve el uso y el total mensual, por ejemplo «7 miembros · 2 extra · Total: 19,00 €/mes», y al invitar por encima del límite la app pide confirmación mostrando el coste.
 - El precio y el límite están en la tabla `pricing` y solo se cambian desde Supabase (SQL Editor), nunca desde la app:
   ```sql
-  update public.pricing set included_members = 5, extra_member_cents = 200;
+  update public.pricing set base_plan_cents = 1500, included_members = 5, extra_member_cents = 200;
   ```
 - ⚠️ **Esto calcula y muestra el coste, pero no cobra.** Para cobrar hace falta una pasarela de pago (por ejemplo, Stripe con suscripciones por cantidad).
 

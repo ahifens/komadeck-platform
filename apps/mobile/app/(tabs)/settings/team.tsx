@@ -162,6 +162,7 @@ export default function TeamScreen() {
           <Text variant="small" muted>
             {summary.detail}
           </Text>
+          <Text variant="bodyStrong">{summary.total}</Text>
         </Card>
       ) : null}
 

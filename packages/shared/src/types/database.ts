@@ -198,6 +198,7 @@ export type PricingRow = {
   id: boolean;
   included_members: number;
   extra_member_cents: number;
+  base_plan_cents: number;
   currency: string;
   period: 'month' | 'year';
 };
@@ -209,6 +210,10 @@ export type TeamUsage = {
   extra_members: number;
   extra_member_cents: number;
   extra_total_cents: number;
+  /** Cuota fija del plan base (céntimos). */
+  base_plan_cents: number;
+  /** Plan base + miembros extra (céntimos). */
+  total_cents: number;
   currency: string;
   period: 'month' | 'year';
 };

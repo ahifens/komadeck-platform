@@ -3,21 +3,29 @@ import { formatMoney } from '@komadeck/shared/types';
 
 const periodLabel = (p: TeamUsage['period']) => (p === 'year' ? 'año' : 'mes');
 
-/** Resumen del plan: "3 de 5 miembros incluidos" o "7 miembros · 2 extra · 4,00 €/mes". */
-export function usageSummary(u: TeamUsage): { title: string; detail: string } {
+/**
+ * Resumen del plan: "Plan base 15,00 €/mes · 3 de 5 miembros incluidos" o, con extras,
+ * "7 miembros · 2 extra" y el total mensual (base + extras).
+ */
+export function usageSummary(u: TeamUsage): { title: string; detail: string; total: string } {
+  const per = periodLabel(u.period);
+  const base = `Plan base ${formatMoney(u.base_plan_cents, u.currency)}/${per}`;
+  const total = `Total: ${formatMoney(u.total_cents, u.currency)}/${per}`;
   if (u.extra_members === 0) {
     const left = u.included_members - u.members;
     return {
       title: `${u.members} de ${u.included_members} miembros incluidos`,
       detail:
         left > 0
-          ? `Te quedan ${left} sin coste. Después, ${formatMoney(u.extra_member_cents, u.currency)}/${periodLabel(u.period)} por miembro.`
-          : `Cada miembro más costará ${formatMoney(u.extra_member_cents, u.currency)}/${periodLabel(u.period)}.`,
+          ? `${base}. Te quedan ${left} sin coste extra; después, ${formatMoney(u.extra_member_cents, u.currency)}/${per} por miembro.`
+          : `${base}. Cada miembro más costará ${formatMoney(u.extra_member_cents, u.currency)}/${per}.`,
+      total,
     };
   }
   return {
     title: `${u.members} miembros · ${u.extra_members} extra`,
-    detail: `Coste extra: ${formatMoney(u.extra_total_cents, u.currency)}/${periodLabel(u.period)} (${formatMoney(u.extra_member_cents, u.currency)} por cada miembro por encima de ${u.included_members}).`,
+    detail: `${base} + ${formatMoney(u.extra_total_cents, u.currency)}/${per} por ${u.extra_members} ${u.extra_members === 1 ? 'miembro' : 'miembros'} por encima de ${u.included_members} (${formatMoney(u.extra_member_cents, u.currency)} cada uno).`,
+    total,
   };
 }
 
