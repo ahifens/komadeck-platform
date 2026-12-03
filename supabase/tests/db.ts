@@ -28,7 +28,13 @@ export type Db = Awaited<ReturnType<typeof createTestDb>>;
 type Actor =
   | { role: 'anon' }
   | { role: 'service_role' }
-  | { role: 'authenticated'; sub: string; isAnonymous?: boolean };
+  | {
+      role: 'authenticated';
+      sub: string;
+      isAnonymous?: boolean;
+      email?: string;
+      fullName?: string;
+    };
 
 /**
  * Ejecuta `fn` dentro de una transacción con el rol y claims JWT indicados,
@@ -37,7 +43,13 @@ type Actor =
 export async function as<T>(db: Db, actor: Actor, fn: (q: Db['query']) => Promise<T>): Promise<T> {
   const claims =
     actor.role === 'authenticated'
-      ? { sub: actor.sub, role: 'authenticated', is_anonymous: actor.isAnonymous ?? false }
+      ? {
+          sub: actor.sub,
+          role: 'authenticated',
+          is_anonymous: actor.isAnonymous ?? false,
+          email: actor.email,
+          user_metadata: actor.fullName ? { full_name: actor.fullName } : undefined,
+        }
       : { role: actor.role };
   let result: T | undefined;
   await db
@@ -66,4 +78,5 @@ export const IDS = {
   lumenChatConversation: '10000000-0000-4000-8000-000000000002',
   lumenEmailConversation: '10000000-0000-4000-8000-000000000001',
   lumenClientMarta: 'f0000000-0000-4000-8000-000000000001',
+  lumenEmployee: 'd0000000-0000-4000-8000-000000000003',
 } as const;

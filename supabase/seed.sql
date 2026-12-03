@@ -116,3 +116,26 @@ insert into public.messages (conversation_id, business_id, author, body, created
 -- El empresario ya respondió a Jorge: esa conversación está leída.
 update public.conversations set unread_count = 0 where id = '10000000-0000-4000-8000-000000000002';
 update public.messages set read_at = now() where conversation_id = '10000000-0000-4000-8000-000000000002' and author = 'client';
+
+-- ─── Equipo demo ──────────────────────────────────────────────────────────
+-- Empleada de Estudio Lumen (entra con su propia cuenta en la misma empresa):
+--   equipo@demo.komadeck.app / demo-komadeck-2026
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+) values (
+  '00000000-0000-0000-0000-000000000000', 'd0000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated',
+  'equipo@demo.komadeck.app', extensions.crypt('demo-komadeck-2026', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}', '{"full_name":"Nora Demo"}', now(), now(), '', '', '', ''
+);
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+values ('d0000000-0000-4000-8000-0000000000a3', 'd0000000-0000-4000-8000-000000000003', 'd0000000-0000-4000-8000-000000000003',
+  '{"sub":"d0000000-0000-4000-8000-000000000003","email":"equipo@demo.komadeck.app","email_verified":true}', 'email', now(), now(), now());
+
+insert into public.business_members (business_id, user_id, role, email, full_name) values
+  ('b0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000003', 'member', 'equipo@demo.komadeck.app', 'Nora Demo');
+
+-- Invitación pendiente (para probar el alta: regístrate con este email y verás "Unirme").
+insert into public.business_invitations (business_id, email, role, invited_by) values
+  ('b0000000-0000-4000-8000-000000000001', 'invitado@demo.komadeck.app', 'member', 'd0000000-0000-4000-8000-000000000001');

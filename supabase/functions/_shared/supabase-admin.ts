@@ -55,3 +55,13 @@ export async function adminNotifier(admin: ReturnType<typeof createAdminClient>)
     },
   });
 }
+
+/** Empresa y rol de la cuenta (null si no pertenece a ningún equipo). */
+export async function membershipOf(admin: ReturnType<typeof createAdminClient>, userId: string) {
+  const { data } = await admin
+    .from('business_members')
+    .select('business_id, role')
+    .eq('user_id', userId)
+    .maybeSingle();
+  return (data as { business_id: string; role: 'owner' | 'admin' | 'member' } | null) ?? null;
+}

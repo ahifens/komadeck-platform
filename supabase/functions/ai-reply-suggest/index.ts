@@ -1,6 +1,11 @@
 // Edge Function: borrador de respuesta a un cliente con Claude. Secreto: ANTHROPIC_API_KEY.
 import { askClaudeJson } from '../_shared/claude.ts';
-import { createAdminClient, rateLimiter, userFromToken } from '../_shared/supabase-admin.ts';
+import {
+  createAdminClient,
+  membershipOf,
+  rateLimiter,
+  userFromToken,
+} from '../_shared/supabase-admin.ts';
 import { handleAiReply, type ReplyContext } from './handler.ts';
 
 const admin = createAdminClient();
@@ -8,7 +13,8 @@ const admin = createAdminClient();
 type ConvRow = {
   channel: 'chat' | 'email';
   subject: string | null;
-  businesses: { name: string; sector: string | null; city: string | null; owner_id: string };
+  business_id: string;
+  businesses: { name: string; sector: string | null; city: string | null };
   clients: { name: string; notes: string | null };
 };
 
@@ -20,12 +26,12 @@ Deno.serve((req) =>
       const { data } = await admin
         .from('conversations')
         .select(
-          'channel, subject, businesses!inner(name, sector, city, owner_id), clients!inner(name, notes)',
+          'business_id, channel, subject, businesses!inner(name, sector, city), clients!inner(name, notes)',
         )
         .eq('id', conversationId)
         .maybeSingle();
       const c = data as unknown as ConvRow | null;
-      if (!c || c.businesses.owner_id !== userId) return null;
+      if (!c || (await membershipOf(admin, userId))?.business_id !== c.business_id) return null; // solo su equipo
       const { data: messages } = await admin
         .from('messages')
         .select('author, body, created_at')

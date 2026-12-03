@@ -17,3 +17,9 @@ export const clientSchema = z.object({
   notes: z.string().max(10000).optional(),
 });
 export type ClientInput = z.infer<typeof clientSchema>;
+
+export const inviteSchema = z.object({
+  email,
+  role: z.enum(['admin', 'member']).default('member'),
+});
+export type InviteInput = z.infer<typeof inviteSchema>;

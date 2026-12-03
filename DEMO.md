@@ -118,6 +118,12 @@ KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
 
 **Dices:** «Todo lo que entra por la web, sea chat, formulario o correo, acaba aquí. Cada cliente tiene su estado, sus notas y su historial completo.»
 
+### Extra: el equipo (si te sobra 1 min)
+
+**Haces:** **Ajustes → Equipo**. Enseña el uso del plan («2 de 5 miembros incluidos»), invita a un email y, si quieres, entra en otro móvil con `equipo@demo.komadeck.app`: es la misma empresa, pero esa cuenta no puede tocar los ajustes del negocio.
+
+**Dices:** «Cada empleado tiene su cuenta y su rol. El plan incluye 5 personas; a partir de ahí son 2 € al mes por persona, y la app lo avisa antes de invitar.»
+
 ### 8. Cómo está hecho (1 min, con una diapositiva)
 
 **Dices (elige 3 o 4 puntos):**

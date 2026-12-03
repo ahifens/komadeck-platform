@@ -81,3 +81,6 @@ verify_jwt = false
 # Lo llama Make: se protege con el token HMAC (MAKE_CALLBACK_SECRET).
 [functions.social-callback]
 verify_jwt = false
+
+[functions.team-invite]
+verify_jwt = false
