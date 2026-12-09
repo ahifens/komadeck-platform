@@ -5,6 +5,8 @@ import { Stack } from 'expo-router';
 import type { Factor } from '@supabase/supabase-js';
 import { Button, Card, ErrorState, FormError, LoadingState, Screen, Text } from '@/components/ui';
 import { MfaEnroll } from '@/features/mfa/MfaEnroll';
+import { CreatePin } from '@/features/admin/AdminGate';
+import { useAuth } from '@/providers/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/errors';
 import { useTheme } from '@/theme';
@@ -16,6 +18,8 @@ export default function SecurityScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const { isManager } = useAuth();
+  const [pinSaved, setPinSaved] = useState(false);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -96,6 +100,21 @@ export default function SecurityScreen() {
       ) : (
         <Button title="Añadir otro dispositivo" onPress={() => setAdding(true)} />
       )}
+
+      {isManager ? (
+        <Card style={{ gap: 10 }}>
+          <Text variant="h3">PIN del panel de administración</Text>
+          <Text muted>
+            6 números que te pedimos para entrar al panel de administración. Sin repeticiones ni
+            secuencias (nada de 111111 o 123456). Tras 5 intentos fallidos se bloquea 15 minutos.
+          </Text>
+          {pinSaved ? (
+            <Text color={t.colors.success}>PIN cambiado.</Text>
+          ) : (
+            <CreatePin current onDone={() => setPinSaved(true)} />
+          )}
+        </Card>
+      ) : null}
 
       <Card style={{ gap: 6 }}>
         <Text variant="h3">Tu contraseña</Text>

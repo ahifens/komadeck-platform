@@ -191,6 +191,8 @@ export type BusinessMemberRow = Timestamps & {
   color: MemberColor;
 };
 
+export type AdminPinResult = { ok: boolean; message: string; unlocked_until: string | null };
+
 export type DeadlineRow = Timestamps & {
   id: string;
   business_id: string;
@@ -295,6 +297,18 @@ export type Database = {
       public_businesses: { Row: PublicBusinessRow; Relationships: [] };
     };
     Functions: {
+      admin_pin_status: {
+        Args: Record<string, never>;
+        Returns: {
+          has_pin: boolean;
+          unlocked_until: string | null;
+          locked_until: string | null;
+          can_reset: boolean;
+        }[];
+      };
+      unlock_admin: { Args: { p_pin: string }; Returns: AdminPinResult[] };
+      set_admin_pin: { Args: { p_new: string; p_current?: string | null }; Returns: AdminPinResult[] };
+      lock_admin: { Args: Record<string, never>; Returns: undefined };
       set_member_color: { Args: { p_user_id: string; p_color: MemberColor }; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
       hit_rate_limit: {

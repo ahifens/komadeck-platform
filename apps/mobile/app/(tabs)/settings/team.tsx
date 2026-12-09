@@ -37,9 +37,10 @@ import {
 import { relativeTime } from '@/features/clients/logic';
 import { friendlyError } from '@/lib/errors';
 import { useAuth } from '@/providers/AuthProvider';
+import { AdminGate } from '@/features/admin/AdminGate';
 import { useTheme } from '@/theme';
 
-export default function TeamScreen() {
+function TeamScreenContent() {
   const t = useTheme();
   const { business, session, role, isManager } = useAuth();
   const businessId = business!.id;
@@ -315,5 +316,14 @@ export default function TeamScreen() {
         <Button title="Salir del equipo" variant="danger" onPress={confirmLeave} />
       ) : null}
     </Screen>
+  );
+}
+
+/** Panel de administración: hace falta el PIN (dueño y administradores). */
+export default function TeamScreen() {
+  return (
+    <AdminGate title="Equipo">
+      <TeamScreenContent />
+    </AdminGate>
   );
 }

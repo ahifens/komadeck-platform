@@ -11,13 +11,14 @@ import { useRemoveBackgroundImage, useUpdateBusiness, useUploadBrandImage } from
 import { friendlyError } from '@/lib/errors';
 import { publicImageUrl } from '@/lib/images';
 import { useAuth } from '@/providers/AuthProvider';
+import { AdminGate } from '@/features/admin/AdminGate';
 import { useTheme } from '@/theme';
 
 // Colores de la vista previa: siempre los del tema claro, como en la web pública.
 const INK = '#140E2E';
 const INK_MUTED = '#646075';
 
-export default function BackgroundScreen() {
+function BackgroundScreenContent() {
   const t = useTheme();
   const { business } = useAuth();
   const b = business!;
@@ -205,5 +206,14 @@ export default function BackgroundScreen() {
         loading={update.isPending}
       />
     </Screen>
+  );
+}
+
+/** Panel de administración: hace falta el PIN (dueño y administradores). */
+export default function BackgroundScreen() {
+  return (
+    <AdminGate title="Fondo de tu página">
+      <BackgroundScreenContent />
+    </AdminGate>
   );
 }

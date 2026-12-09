@@ -11,9 +11,10 @@ import { env } from '@/lib/env';
 import { friendlyError } from '@/lib/errors';
 import { publicImageUrl } from '@/lib/images';
 import { useAuth } from '@/providers/AuthProvider';
+import { AdminGate } from '@/features/admin/AdminGate';
 import { useTheme } from '@/theme';
 
-export default function ProfileScreen() {
+function ProfileScreenContent() {
   const t = useTheme();
   const { business } = useAuth();
   const b = business!;
@@ -258,5 +259,14 @@ export default function ProfileScreen() {
         loading={update.isPending}
       />
     </Screen>
+  );
+}
+
+/** Panel de administración: hace falta el PIN (dueño y administradores). */
+export default function ProfileScreen() {
+  return (
+    <AdminGate title="Perfil del negocio">
+      <ProfileScreenContent />
+    </AdminGate>
   );
 }

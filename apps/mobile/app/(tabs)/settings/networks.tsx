@@ -1,3 +1,4 @@
+import { AdminGate } from '@/features/admin/AdminGate';
 import { useState } from 'react';
 import { Stack, router } from 'expo-router';
 import { businessContactSchema } from '@komadeck/shared/schemas';
@@ -8,7 +9,7 @@ import { zodFieldErrors, type FieldErrors } from '@/hooks/useZodForm';
 import { friendlyError } from '@/lib/errors';
 import { useAuth } from '@/providers/AuthProvider';
 
-export default function NetworksScreen() {
+function NetworksScreenContent() {
   const { business } = useAuth();
   const b = business!;
   const update = useUpdateBusiness();
@@ -78,5 +79,14 @@ export default function NetworksScreen() {
       <FormError message={formError} />
       <Button title="Guardar" variant="primary" onPress={onSave} loading={update.isPending} />
     </Screen>
+  );
+}
+
+/** Panel de administración: hace falta el PIN (dueño y administradores). */
+export default function NetworksScreen() {
+  return (
+    <AdminGate title="Redes">
+      <NetworksScreenContent />
+    </AdminGate>
   );
 }

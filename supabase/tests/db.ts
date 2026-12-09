@@ -20,6 +20,14 @@ export async function createTestDb({ seed = true } = {}) {
     }
   }
   if (seed) await db.exec(readFileSync(join(root, 'seed.sql'), 'utf8'));
+  // Por defecto el panel de administración está desbloqueado (PIN 482916) para dueños y la
+  // empleada (algunos tests la hacen administradora). admin-pin.test.ts prueba el bloqueo.
+  if (seed)
+    await db.exec(`
+      insert into public.admin_pins (user_id, pin_hash, unlocked_until)
+      select id, extensions.crypt('482916', extensions.gen_salt('bf', 4)), now() + interval '1 day'
+      from auth.users where id in ('${IDS.lumenOwner}', '${IDS.robleOwner}', '${IDS.lumenEmployee}');
+    `);
   return db;
 }
 
@@ -36,6 +44,8 @@ type Actor =
       fullName?: string;
       /** Nivel de la sesión: 'aal2' (por defecto) = ha pasado la verificación en dos pasos. */
       aal?: 'aal1' | 'aal2';
+      /** Métodos de autenticación del JWT (p. ej. el momento del código de dos pasos). */
+      amr?: { method: string; timestamp: number }[];
     };
 
 /**
@@ -50,6 +60,7 @@ export async function as<T>(db: Db, actor: Actor, fn: (q: Db['query']) => Promis
           role: 'authenticated',
           is_anonymous: actor.isAnonymous ?? false,
           aal: actor.aal ?? (actor.isAnonymous ? 'aal1' : 'aal2'),
+          amr: actor.amr,
           email: actor.email,
           user_metadata: actor.fullName ? { full_name: actor.fullName } : undefined,
         }

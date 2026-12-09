@@ -12,6 +12,25 @@ const mockBusiness = {
 jest.mock('@/providers/AuthProvider', () => ({
   useAuth: () => ({ business: mockBusiness, isManager: true }),
 }));
+// Panel de administración ya desbloqueado (el PIN se prueba en admin.test.tsx).
+jest.mock('@/api/admin', () => {
+  const m = () => ({ mutate: jest.fn(), mutateAsync: jest.fn(), isPending: false });
+  return {
+    useAdminStatus: () => ({
+      isPending: false,
+      isError: false,
+      data: {
+        hasPin: true,
+        unlockedUntil: '2999-01-01T00:00:00Z',
+        lockedUntil: null,
+        canReset: false,
+      },
+    }),
+    useUnlockAdmin: m,
+    useSetAdminPin: m,
+    useLockAdmin: m,
+  };
+});
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-image-picker', () => ({}));

@@ -361,6 +361,15 @@ El archivo `render.yaml` ya está preparado.
 2. Comprueba que **TOTP (app authenticator)** está activado (lo está por defecto).
 3. Si tu plan lo permite, activa **«Prevent use of leaked passwords»**: así Supabase también rechaza contraseñas filtradas aunque alguien no use la app.
 
+**Panel de administración con PIN de 6 números**
+
+- En **Ajustes**, el dueño y los administradores tienen un apartado **Panel de administración** (perfil del negocio, fondo de la página, redes y gestión del equipo). Cada vez que entran les pide su **PIN de 6 números**; los empleados no lo ven.
+- La primera vez se crea el PIN. No vale cualquiera: nada de repeticiones ni secuencias (`111111`, `123456`, `121212`…).
+- Una vez desbloqueado, el panel sigue abierto **10 minutos** (o hasta pulsar «Bloquear» o salir de la app).
+- **5 intentos fallidos** lo bloquean **15 minutos**.
+- **¿PIN olvidado?** Cierra sesión y vuelve a entrar con tu contraseña y el código de dos pasos: durante los 10 minutos siguientes puedes crear uno nuevo sin el anterior. Para cambiarlo en otro momento: **Ajustes → Seguridad** (pide el actual).
+- No es solo una pantalla: la base de datos (migración `20261201000013_admin_pin.sql`) rechaza cambios en el negocio, el logo, la portada o el fondo, invitar, expulsar o cambiar roles y el color de otra persona si el panel no está desbloqueado. El PIN se guarda cifrado con bcrypt y nadie puede leerlo desde la app. Cambiar tus propios avisos o tu color no pide PIN.
+
 Las cuentas de demostración no tienen la verificación activada: al entrar por primera vez, la app te pedirá activarla con tu app de códigos.
 
 ## Equipos: varias personas en la misma empresa

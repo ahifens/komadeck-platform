@@ -11,7 +11,8 @@ type Row = { icon: keyof typeof Ionicons.glyphMap; label: string; description: s
 export default function SettingsScreen() {
   const t = useTheme();
   const { business, session, signOut, isManager } = useAuth();
-  const managerRows: Row[] = [
+  // Panel de administración (dueño y administradores): cada pantalla pide el PIN de 6 números.
+  const adminRows: Row[] = [
     {
       icon: 'storefront-outline',
       label: 'Perfil del negocio',
@@ -30,22 +31,30 @@ export default function SettingsScreen() {
       description: 'Enlaces y publicación automática',
       href: '/settings/networks',
     },
-  ];
-  const rows: Row[] = [
-    // Perfil y redes solo para dueño y administradores.
-    ...(isManager ? managerRows : []),
     {
       icon: 'people-circle-outline',
       label: 'Equipo',
-      description: isManager
-        ? 'Invita a tus empleados y gestiona sus permisos'
-        : 'Quién trabaja contigo',
+      description: 'Invitar, expulsar y cambiar permisos',
       href: '/settings/team',
     },
+  ];
+  const rows: Row[] = [
+    ...(isManager
+      ? []
+      : [
+          {
+            icon: 'people-circle-outline' as const,
+            label: 'Equipo',
+            description: 'Quién trabaja contigo',
+            href: '/settings/team' as Href,
+          },
+        ]),
     {
       icon: 'shield-checkmark-outline',
       label: 'Seguridad',
-      description: 'Verificación en dos pasos y contraseña',
+      description: isManager
+        ? 'Verificación en dos pasos, contraseña y PIN'
+        : 'Verificación en dos pasos y contraseña',
       href: '/settings/security',
     },
     {
@@ -55,6 +64,40 @@ export default function SettingsScreen() {
       href: '/settings/notifications',
     },
   ];
+
+  const list = (items: Row[], locked = false) => (
+    <Card style={{ padding: 0 }}>
+      {items.map((r, i) => (
+        <Pressable
+          key={r.label}
+          accessibilityRole="button"
+          accessibilityHint={locked ? 'Pide el PIN de administración' : undefined}
+          onPress={() => router.push(r.href)}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 14,
+            padding: 16,
+            borderTopWidth: i ? 1 : 0,
+            borderColor: t.colors.border,
+          }}
+        >
+          <Ionicons name={r.icon} size={22} color={t.colors.text} />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">{r.label}</Text>
+            <Text variant="small" muted>
+              {r.description}
+            </Text>
+          </View>
+          <Ionicons
+            name={locked ? 'lock-closed-outline' : 'chevron-forward'}
+            size={18}
+            color={t.colors.textMuted}
+          />
+        </Pressable>
+      ))}
+    </Card>
+  );
 
   function confirmSignOut() {
     Alert.alert('Cerrar sesión', '¿Seguro que quieres salir?', [
@@ -66,32 +109,19 @@ export default function SettingsScreen() {
   return (
     <Screen edges={['bottom']}>
       <Stack.Screen options={{ title: 'Ajustes' }} />
-      <Card style={{ padding: 0 }}>
-        {rows.map((r, i) => (
-          <Pressable
-            key={r.label}
-            accessibilityRole="button"
-            onPress={() => router.push(r.href)}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 14,
-              padding: 16,
-              borderTopWidth: i ? 1 : 0,
-              borderColor: t.colors.border,
-            }}
-          >
-            <Ionicons name={r.icon} size={22} color={t.colors.text} />
-            <View style={{ flex: 1 }}>
-              <Text variant="bodyStrong">{r.label}</Text>
-              <Text variant="small" muted>
-                {r.description}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={t.colors.textMuted} />
-          </Pressable>
-        ))}
-      </Card>
+      {isManager ? (
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Ionicons name="lock-closed" size={16} color={t.colors.accentText} />
+            <Text variant="h3">Panel de administración</Text>
+          </View>
+          <Text variant="small" muted>
+            Solo para el dueño y los administradores. Se abre con tu PIN de 6 números.
+          </Text>
+          {list(adminRows, true)}
+        </View>
+      ) : null}
+      {list(rows)}
 
       <Card style={{ gap: 4 }}>
         <Text variant="h3">Cuenta</Text>
