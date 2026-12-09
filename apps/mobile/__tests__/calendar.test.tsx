@@ -33,13 +33,29 @@ const mockDeadlines = [
   },
 ];
 const mockMembers = [
-  { user_id: '00000000-0000-4000-8000-0000000000a1', full_name: 'Lucía', email: 'l@x.com', color: 'rosa', role: 'owner' },
-  { user_id: '00000000-0000-4000-8000-0000000000a2', full_name: 'Nora', email: 'n@x.com', color: 'verde', role: 'member' },
+  {
+    user_id: '00000000-0000-4000-8000-0000000000a1',
+    full_name: 'Lucía',
+    email: 'l@x.com',
+    color: 'rosa',
+    role: 'owner',
+  },
+  {
+    user_id: '00000000-0000-4000-8000-0000000000a2',
+    full_name: 'Nora',
+    email: 'n@x.com',
+    color: 'verde',
+    role: 'member',
+  },
 ];
 const mockToggle = jest.fn();
 const mockSave = jest.fn().mockResolvedValue(undefined);
 jest.mock('@/providers/AuthProvider', () => ({
-  useAuth: () => ({ business: { id: 'b1' }, session: { user: { id: '00000000-0000-4000-8000-0000000000a1' } }, isManager: true }),
+  useAuth: () => ({
+    business: { id: 'b1' },
+    session: { user: { id: '00000000-0000-4000-8000-0000000000a1' } },
+    isManager: true,
+  }),
 }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 const mockPush = jest.fn();

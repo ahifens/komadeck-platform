@@ -40,6 +40,19 @@ enable_refresh_token_rotation = true
 enable_signup = true
 # Necesario para el chat de visitantes en la web.
 enable_anonymous_sign_ins = true
+# Contraseñas largas: mínimo 12 caracteres con letras y números (la app además
+# rechaza las filtradas y las que contienen tu nombre o email).
+minimum_password_length = 12
+password_requirements = "letters_digits"
+
+# Verificación en dos pasos con app de códigos (TOTP). Es obligatoria: la RLS
+# exige sesión "aal2" (migración 20261201000011_mfa.sql).
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
 
 [auth.email]
 enable_signup = true

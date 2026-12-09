@@ -6,6 +6,8 @@ import { Button, ErrorState, LoadingState, Screen, Text, TextField } from '@/com
 import { useZodForm } from '@/hooks/useZodForm';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/errors';
+import { PASSWORD_HINT, PWNED_MESSAGE, isPasswordPwned } from '@/lib/pwned';
+import { passwordProblems } from '@komadeck/shared/schemas';
 import { useTheme } from '@/theme';
 
 const schema = z
@@ -40,7 +42,17 @@ export default function ResetPasswordScreen() {
   async function onSubmit() {
     const data = validate();
     if (!data) return;
+    setFormError(null);
     setLoading(true);
+    const { data: u } = await supabase.auth.getUser();
+    const personal = passwordProblems(data.password, {
+      email: u.user?.email,
+      name: u.user?.user_metadata?.full_name as string | undefined,
+    }).find((m) => m.includes('nombre'));
+    if (personal || (await isPasswordPwned(data.password))) {
+      setLoading(false);
+      return setFormError(personal ?? PWNED_MESSAGE);
+    }
     const { error } = await supabase.auth.updateUser({ password: data.password });
     setLoading(false);
     if (error) return setFormError(friendlyError(error));
@@ -60,6 +72,7 @@ export default function ResetPasswordScreen() {
       <Text variant="h2">Nueva contraseña</Text>
       <TextField
         label="Contraseña nueva"
+        hint={PASSWORD_HINT}
         value={values.password}
         onChangeText={(v) => setValue('password', v)}
         error={errors.password}

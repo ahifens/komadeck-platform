@@ -12,6 +12,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { BusinessRole, BusinessRow } from '@komadeck/shared/types';
 import { supabase } from '@/lib/supabase';
 import { unregisterPush } from '@/lib/push';
+import { mfaStep, type MfaStep } from '@/features/mfa/logic';
 
 type AuthState = {
   /** true mientras se recupera la sesión guardada o se carga el negocio. */
@@ -23,6 +24,9 @@ type AuthState = {
   /** Dueño o administrador: puede editar el negocio e invitar. */
   isManager: boolean;
   businessError: string | null;
+  /** Verificación en dos pasos (obligatoria): 'enroll' activar, 'verify' pedir código, 'ok' hecho. */
+  mfa: MfaStep | null;
+  refreshMfa: () => Promise<void>;
   refreshBusiness: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -46,7 +50,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const userId = session?.user.id;
+  const [mfa, setMfa] = useState<MfaStep | null>(null);
+  const refreshMfa = useCallback(async () => {
+    if (!session) return setMfa(null);
+    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    setMfa(error ? 'verify' : mfaStep(data.currentLevel, data.nextLevel));
+  }, [session]);
+  useEffect(() => {
+    setMfa(null);
+    void refreshMfa();
+  }, [refreshMfa]);
+
+  // Sin el segundo paso la RLS no deja ver el negocio: no se carga hasta entonces.
+  const userId = mfa === 'ok' ? session?.user.id : undefined;
 
   const loadBusiness = useCallback(async () => {
     if (!userId) {
@@ -94,12 +110,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthState>(
     () => ({
-      initializing: !sessionLoaded || (!!userId && !businessLoaded),
+      initializing: !sessionLoaded || (!!session && mfa === null) || (!!userId && !businessLoaded),
       session,
       business,
       role,
       isManager: role === 'owner' || role === 'admin',
       businessError,
+      mfa,
+      refreshMfa,
       refreshBusiness: loadBusiness,
       signOut,
     }),
@@ -111,6 +129,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       business,
       role,
       businessError,
+      mfa,
+      refreshMfa,
       loadBusiness,
       signOut,
     ],

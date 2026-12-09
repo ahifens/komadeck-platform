@@ -47,7 +47,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const t = useTheme();
-  const { initializing, session, business, businessError, refreshBusiness } = useAuth();
+  const { initializing, session, mfa, business, businessError, refreshBusiness } = useAuth();
 
   if (!isConfigured) {
     return (
@@ -63,7 +63,7 @@ function RootNavigator() {
       </Screen>
     );
   }
-  if (session && businessError) {
+  if (session && mfa === 'ok' && businessError) {
     return (
       <Screen scroll={false}>
         <ErrorState message="No hemos podido cargar tu negocio." onRetry={refreshBusiness} />
@@ -72,6 +72,8 @@ function RootNavigator() {
   }
 
   const signedIn = !!session;
+  // Verificación en dos pasos obligatoria antes de entrar al negocio.
+  const verified = signedIn && mfa === 'ok';
   const hasBusiness = !!business;
 
   return (
@@ -86,10 +88,13 @@ function RootNavigator() {
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && !hasBusiness}>
+        <Stack.Protected guard={signedIn && !verified}>
+          <Stack.Screen name="(mfa)" />
+        </Stack.Protected>
+        <Stack.Protected guard={verified && !hasBusiness}>
           <Stack.Screen name="(onboarding)" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && hasBusiness}>
+        <Stack.Protected guard={verified && hasBusiness}>
           <Stack.Screen name="(tabs)" />
         </Stack.Protected>
         <Stack.Screen name="reset-password" options={{ presentation: 'modal' }} />

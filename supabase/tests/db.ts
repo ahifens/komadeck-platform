@@ -34,6 +34,8 @@ type Actor =
       isAnonymous?: boolean;
       email?: string;
       fullName?: string;
+      /** Nivel de la sesión: 'aal2' (por defecto) = ha pasado la verificación en dos pasos. */
+      aal?: 'aal1' | 'aal2';
     };
 
 /**
@@ -47,6 +49,7 @@ export async function as<T>(db: Db, actor: Actor, fn: (q: Db['query']) => Promis
           sub: actor.sub,
           role: 'authenticated',
           is_anonymous: actor.isAnonymous ?? false,
+          aal: actor.aal ?? (actor.isAnonymous ? 'aal1' : 'aal2'),
           email: actor.email,
           user_metadata: actor.fullName ? { full_name: actor.fullName } : undefined,
         }

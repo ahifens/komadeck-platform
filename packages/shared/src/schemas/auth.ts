@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { email } from './common';
+import { passwordProblems } from './password';
+
+const PERSONAL = 'No puede contener tu nombre ni tu email';
 
 export const signInSchema = z.object({
   email,
@@ -7,12 +10,10 @@ export const signInSchema = z.object({
 });
 export type SignInInput = z.infer<typeof signInSchema>;
 
-export const passwordSchema = z
-  .string()
-  .min(8, 'Mínimo 8 caracteres')
-  .max(72, 'Máximo 72 caracteres')
-  .regex(/[A-Za-z]/, 'Incluye al menos una letra')
-  .regex(/\d/, 'Incluye al menos un número');
+/** Contraseña nueva (sin contexto personal; el alta añade nombre y email). */
+export const passwordSchema = z.string().superRefine((p, ctx) => {
+  for (const message of passwordProblems(p)) ctx.addIssue({ code: 'custom', message });
+});
 
 export const signUpSchema = z
   .object({
@@ -25,6 +26,10 @@ export const signUpSchema = z
   .refine((d) => d.password === d.confirmPassword, {
     message: 'Las contraseñas no coinciden',
     path: ['confirmPassword'],
+  })
+  .superRefine((d, ctx) => {
+    if (passwordProblems(d.password, { email: d.email, name: d.fullName }).includes(PERSONAL))
+      ctx.addIssue({ code: 'custom', message: PERSONAL, path: ['password'] });
   });
 export type SignUpInput = z.infer<typeof signUpSchema>;
 

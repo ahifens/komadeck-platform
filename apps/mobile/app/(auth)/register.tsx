@@ -6,6 +6,7 @@ import { Button, Card, Checkbox, Screen, Text, TextField } from '@/components/ui
 import { useZodForm } from '@/hooks/useZodForm';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/errors';
+import { PASSWORD_HINT, PWNED_MESSAGE, isPasswordPwned } from '@/lib/pwned';
 import { env } from '@/lib/env';
 import { useTheme } from '@/theme';
 
@@ -28,6 +29,10 @@ export default function RegisterScreen() {
     const data = validate();
     if (!data) return;
     setLoading(true);
+    if (await isPasswordPwned(data.password)) {
+      setLoading(false);
+      return setFormError(PWNED_MESSAGE);
+    }
     const { data: res, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
@@ -84,7 +89,7 @@ export default function RegisterScreen() {
         value={values.password}
         onChangeText={(v) => setValue('password', v)}
         error={errors.password}
-        hint="Mínimo 8 caracteres, con letras y números."
+        hint={PASSWORD_HINT}
         secureTextEntry
         autoComplete="new-password"
         textContentType="newPassword"

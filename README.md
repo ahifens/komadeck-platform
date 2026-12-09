@@ -23,7 +23,8 @@ Plataforma para ilustradores y artesanos: una **app móvil** para gestionar clie
 13. [Datos de demostración](#datos-de-demostración)
 14. [Calidad: lint, tipos y tests](#calidad-lint-tipos-y-tests)
 15. [Identidad visual](#identidad-visual)
-16. [Seguridad y claves](#seguridad-y-claves)
+16. [Seguridad de las cuentas](#seguridad-de-las-cuentas)
+17. [Seguridad y claves](#seguridad-y-claves)
 
 ---
 
@@ -339,6 +340,28 @@ El archivo `render.yaml` ya está preparado.
 3. Pon esa URL en `ALLOWED_ORIGINS` y `WEB_URL` (secretos de las funciones) y en `EXPO_PUBLIC_WEB_URL` (app).
 
 > En el plan gratuito, Render "duerme" la web si nadie la visita en un rato: la primera visita tarda unos 30–60 s. Ábrela un minuto antes de una presentación.
+
+## Seguridad de las cuentas
+
+**Contraseñas largas y únicas**
+
+- Mínimo 12 caracteres, con letras y números (en la app y en Supabase: `minimum_password_length = 12` y `password_requirements = "letters_digits"` en `supabase/config.toml`).
+- No pueden contener tu nombre ni tu email, ni palabras típicas («contraseña», «qwerty», «komadeck»…) o secuencias («12345», «aaaa»).
+- Al crearla o cambiarla, la app comprueba que no aparezca en filtraciones conocidas con [Have I Been Pwned](https://haveibeenpwned.com/API/v3#PwnedPasswords). Solo se envían los 5 primeros caracteres del hash SHA-1 (k-anonimato): ni la contraseña ni el email salen del móvil. Sin conexión no bloquea.
+
+**Verificación en dos pasos obligatoria**
+
+- La primera vez que alguien entra, la app le pide activar una app de códigos (Google Authenticator, Microsoft Authenticator, 1Password…) con un código QR o la clave. Después, cada inicio de sesión pide el código de 6 números.
+- No es solo la app: la base de datos (migración `20261201000011_mfa.sql`) exige sesión verificada (`aal2`) para ver o tocar cualquier dato de un negocio, subir imágenes o usar las funciones del equipo. Los visitantes anónimos del chat de la web no tienen cuenta y no se ven afectados.
+- **Ajustes → Seguridad**: lista de dispositivos, añadir uno de reserva (recomendado por si pierdes el móvil) y quitar los que sobren (nunca el último).
+
+**En el proyecto de Supabase en la nube** (Authentication → Sign In / Providers → Email, y Authentication → Multi-Factor):
+
+1. Pon la longitud mínima de contraseña en **12** y los requisitos en **letras y números**.
+2. Comprueba que **TOTP (app authenticator)** está activado (lo está por defecto).
+3. Si tu plan lo permite, activa **«Prevent use of leaked passwords»**: así Supabase también rechaza contraseñas filtradas aunque alguien no use la app.
+
+Las cuentas de demostración no tienen la verificación activada: al entrar por primera vez, la app te pedirá activarla con tu app de códigos.
 
 ## Equipos: varias personas en la misma empresa
 

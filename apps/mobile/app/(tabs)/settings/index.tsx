@@ -43,6 +43,12 @@ export default function SettingsScreen() {
       href: '/settings/team',
     },
     {
+      icon: 'shield-checkmark-outline',
+      label: 'Seguridad',
+      description: 'Verificación en dos pasos y contraseña',
+      href: '/settings/security',
+    },
+    {
       icon: 'notifications-outline',
       label: 'Notificaciones',
       description: 'Qué avisos quieres recibir',

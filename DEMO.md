@@ -12,7 +12,7 @@ Presentación de **unos 12 minutos** con los datos de demostración. Cada bloque
 - [ ] Carga los datos de demostración en el proyecto en la nube (Supabase → **SQL Editor** → pega `supabase/seed.sql` → **Run**).
 - [ ] En la app, con Estudio Lumen: **Ajustes → Perfil del negocio** → pon **tu email** de contacto. Con Resend sin dominio solo puedes enviarte correos a ti, así que en la demo el «cliente» serás tú.
 - [ ] Web desplegada (Vercel o Render) y abierta al menos una vez.
-- [ ] App en el móvil: la **versión de desarrollo** en tu Android (con Expo Go no llegan las push). Inicia sesión con `lumen@demo.komadeck.app` / `demo-komadeck-2026` y **acepta las notificaciones**.
+- [ ] App en el móvil: la **versión de desarrollo** en tu Android (con Expo Go no llegan las push). Inicia sesión con `lumen@demo.komadeck.app` / `demo-komadeck-2026`, **activa la verificación en dos pasos** con tu app de códigos (Google Authenticator o similar; es obligatoria) y **acepta las notificaciones**.
 - [ ] Secretos de las funciones configurados: `RESEND_API_KEY`, `ANTHROPIC_API_KEY`, `MAKE_WEBHOOK_URL` y `MAKE_CALLBACK_SECRET`.
 - [ ] Escenario de Make en **ON**, con al menos una red conectada (Facebook es la más fácil).
 - [ ] Ten en el móvil **2 fotos** de algo real (un mueble, una habitación) en formato **horizontal o cuadrado**: Instagram rechaza las verticales muy alargadas.

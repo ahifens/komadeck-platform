@@ -49,8 +49,8 @@ describe('registro', () => {
     const base = {
       fullName: 'Ana',
       email: 'ana@example.com',
-      password: 'secreta123',
-      confirmPassword: 'secreta123',
+      password: 'Barniz de nogal 77',
+      confirmPassword: 'Barniz de nogal 77',
     };
     expect(signUpSchema.safeParse({ ...base, acceptTerms: true }).success).toBe(true);
     expect(signUpSchema.safeParse({ ...base, acceptTerms: false }).success).toBe(false);
