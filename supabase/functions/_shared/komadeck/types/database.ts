@@ -1,4 +1,5 @@
 // ⚠️ ARCHIVO GENERADO desde packages/shared. No lo edites: ejecuta `pnpm sync:shared`.
+import type { BackgroundPreset } from './backgrounds.ts';
 /**
  * Tipos de la base de datos en el formato de `supabase gen types typescript`.
  * Si cambias migraciones, regénéralos con:
@@ -38,6 +39,8 @@ export type BusinessRow = Timestamps & {
   description: string | null;
   logo_url: string | null;
   cover_url: string | null;
+  background_preset: BackgroundPreset;
+  background_url: string | null;
   sector: string | null;
   city: string | null;
   contact_email: string | null;
@@ -68,6 +71,8 @@ export type PublicBusinessRow = Pick<
   | 'social_links'
   | 'is_demo'
   | 'created_at'
+  | 'background_preset'
+  | 'background_url'
 >;
 
 export type DirectoryBusinessRow = Pick<

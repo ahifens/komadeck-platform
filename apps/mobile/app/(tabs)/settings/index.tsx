@@ -19,6 +19,12 @@ export default function SettingsScreen() {
       href: '/settings/profile',
     },
     {
+      icon: 'color-palette-outline',
+      label: 'Fondo de tu página',
+      description: 'Elige un color o sube tu propia imagen',
+      href: '/settings/background',
+    },
+    {
       icon: 'share-social-outline',
       label: 'Redes',
       description: 'Enlaces y publicación automática',

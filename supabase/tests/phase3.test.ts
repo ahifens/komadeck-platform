@@ -97,3 +97,36 @@ describe('app: trabajos y clientes', () => {
     });
   });
 });
+
+describe('app: fondo de la página pública', () => {
+  it('el dueño cambia el fondo y la vista pública lo muestra', async () => {
+    await as(db, lumenOwner, async (q) => {
+      await q(`update public.businesses set background_preset = 'cielo' where id = $1`, [
+        IDS.lumen,
+      ]);
+      const r = await q<{ background_preset: string }>(
+        `select background_preset from public.public_businesses where id = $1`,
+        [IDS.lumen],
+      );
+      expect(r.rows[0]?.background_preset).toBe('cielo');
+    });
+  });
+
+  it('rechaza fondos desconocidos y "imagen" sin imagen', async () => {
+    const unknown = await fail(
+      as(db, lumenOwner, (q) =>
+        q(`update public.businesses set background_preset = 'neon' where id = $1`, [IDS.lumen]),
+      ),
+    );
+    expect(unknown).toMatch(/check constraint/);
+    const noImage = await fail(
+      as(db, lumenOwner, (q) =>
+        q(
+          `update public.businesses set background_preset = 'imagen', background_url = null where id = $1`,
+          [IDS.lumen],
+        ),
+      ),
+    );
+    expect(noImage).toMatch(/businesses_background_image_check/);
+  });
+});

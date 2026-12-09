@@ -48,6 +48,10 @@ insert into public.businesses (
    'roble@demo.komadeck.app', '+34 600 000 002', null,
    '{"linkedin":"https://linkedin.com/company/komadeck-demo"}', '{linkedin}', true);
 
+-- Fondo de la página pública (Lumen usa el color «Papel»).
+update public.businesses set background_preset = 'papel'
+  where id = 'b0000000-0000-4000-8000-000000000001';
+
 -- ─── Trabajos demo ────────────────────────────────────────────────────────
 insert into public.works (id, business_id, title, slug, description, category, published, publish_to_social, created_at) values
   ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',

@@ -1,6 +1,7 @@
 import 'server-only';
 import { createKomaClient } from '@komadeck/shared/supabase';
 import type { WorkImageRow } from '@komadeck/shared/types';
+import { pageBackground } from './background';
 import { env } from './env';
 import { imageUrl, toImg } from './images';
 import { PAGE_SIZE, type Repository } from './repository';
@@ -119,6 +120,7 @@ export const supabaseRepository: Repository = {
             alt: `Portada de ${data.name}`,
           }
         : null,
+      background: pageBackground(data, (p) => imageUrl(p, 'logos')),
     };
   },
 

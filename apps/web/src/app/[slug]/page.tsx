@@ -6,6 +6,7 @@ import { ContactForm } from '@/components/ContactForm';
 import { SocialLinks } from '@/components/SocialLinks';
 import { WorkCard } from '@/components/WorkCard';
 import { ButtonLink, DemoBanner, EmptyState } from '@/components/ui';
+import { backgroundStyle } from '@/lib/background';
 import { getBusiness, getWorks } from '@/lib/data';
 import { absoluteUrl } from '@/lib/images';
 import { canonical, truncate } from '@/lib/seo';
@@ -61,7 +62,12 @@ export default async function BusinessPage({ params }: Props) {
   };
 
   return (
-    <>
+    <div
+      data-testid="page-background"
+      data-background={business.background_preset}
+      style={backgroundStyle(business.background)}
+      className="pb-16"
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
@@ -178,6 +184,6 @@ export default async function BusinessPage({ params }: Props) {
       {!env.useFixtures && env.supabaseUrl ? (
         <ChatWidget businessSlug={business.slug} businessName={business.name} />
       ) : null}
-    </>
+    </div>
   );
 }

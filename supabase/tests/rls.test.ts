@@ -61,6 +61,8 @@ describe('público (anon)', () => {
       );
       expect(cols).not.toContain('owner_id');
       expect(cols).not.toContain('notification_settings');
+      expect(cols).toContain('background_preset');
+      expect(cols).toContain('background_url');
     });
   });
 

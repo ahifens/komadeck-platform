@@ -26,7 +26,7 @@ export function useUpdateBusiness() {
   });
 }
 
-/** Sube logo o portada al bucket "logos" y guarda la ruta en el negocio. */
+/** Sube logo, portada o fondo al bucket "logos" y guarda la ruta en el negocio. */
 export function useUploadBrandImage() {
   const { business, refreshBusiness, isManager } = useAuth();
   return useMutation({
@@ -36,21 +36,57 @@ export function useUploadBrandImage() {
       width,
       height,
     }: {
-      kind: 'logo' | 'cover';
+      kind: 'logo' | 'cover' | 'background';
       uri: string;
       width: number;
       height: number;
     }) => {
       if (!business) throw new Error('Sin negocio');
       if (!isManager)
-        throw new Error('Solo el dueño o un administrador pueden cambiar el logo y la portada.');
+        throw new Error(
+          'Solo el dueño o un administrador pueden cambiar las imágenes del negocio.',
+        );
       const img = await compressImage(uri, width, height);
       const path = `${business.id}/${kind}-${Crypto.randomUUID()}.jpg`;
       await uploadToBucket('logos', path, img.uri);
-      const column = kind === 'logo' ? 'logo_url' : 'cover_url';
-      const previous = business[column];
-      const patch = kind === 'logo' ? { logo_url: path } : { cover_url: path };
+      const column = {
+        logo: 'logo_url',
+        cover: 'cover_url',
+        background: 'background_url',
+      } as const;
+      const previous = business[column[kind]];
+      const patch =
+        kind === 'logo'
+          ? { logo_url: path }
+          : kind === 'cover'
+            ? { cover_url: path }
+            : { background_url: path, background_preset: 'imagen' as const };
       const { error } = await supabase.from('businesses').update(patch).eq('id', business.id);
+      if (error) throw error;
+      if (previous && !previous.startsWith('demo/') && !/^https?:/.test(previous)) {
+        await supabase.storage.from('logos').remove([previous]);
+      }
+      void revalidateWeb();
+    },
+    onSuccess: () => refreshBusiness(),
+  });
+}
+
+/** Quita la imagen de fondo: vuelve al color claro y borra el fichero. */
+export function useRemoveBackgroundImage() {
+  const { business, refreshBusiness, isManager } = useAuth();
+  return useMutation({
+    mutationFn: async () => {
+      if (!business) throw new Error('Sin negocio');
+      if (!isManager)
+        throw new Error(
+          'Solo el dueño o un administrador pueden cambiar las imágenes del negocio.',
+        );
+      const previous = business.background_url;
+      const { error } = await supabase
+        .from('businesses')
+        .update({ background_preset: 'claro', background_url: null })
+        .eq('id', business.id);
       if (error) throw error;
       if (previous && !previous.startsWith('demo/') && !/^https?:/.test(previous)) {
         await supabase.storage.from('logos').remove([previous]);

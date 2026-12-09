@@ -1,5 +1,6 @@
 // ⚠️ ARCHIVO GENERADO desde packages/shared. No lo edites: ejecuta `pnpm sync:shared`.
 import { z } from 'zod';
+import { backgroundPresetIds } from '../types/backgrounds.ts';
 import { businessSlug, email, optionalPhone, optionalUrl } from './common.ts';
 
 const socialNetwork = z.enum(['instagram', 'facebook', 'linkedin']);
@@ -42,3 +43,15 @@ export const businessUpdateSchema = businessCreateSchema.partial().extend({
     .optional(),
 });
 export type BusinessUpdateInput = z.infer<typeof businessUpdateSchema>;
+
+/** Fondo de la página pública: color predefinido o imagen propia (ruta en el bucket "logos"). */
+export const businessBackgroundSchema = z
+  .object({
+    background_preset: z.enum(backgroundPresetIds),
+    background_url: z.string().trim().min(1).max(300).nullable(),
+  })
+  .refine((v) => v.background_preset !== 'imagen' || !!v.background_url, {
+    message: 'Sube una imagen para usarla de fondo',
+    path: ['background_url'],
+  });
+export type BusinessBackgroundInput = z.infer<typeof businessBackgroundSchema>;

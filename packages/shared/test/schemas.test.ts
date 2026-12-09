@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  businessBackgroundSchema,
   businessCreateSchema,
   contactFormSchema,
   looksLikeBot,
@@ -8,6 +9,7 @@ import {
   HONEYPOT_FIELD,
 } from '../src/schemas';
 import { resolveImageUrl, createKomaClient } from '../src/supabase';
+import { backgroundPresetIds, backgroundPresets } from '../src/types';
 
 describe('slugify', () => {
   it('quita tildes, eñes y símbolos', () => {
@@ -103,4 +105,42 @@ describe('cliente de Supabase', () => {
     expect(resolveImageUrl('https://cdn/x.jpg', opts)).toBe('https://cdn/x.jpg');
     expect(resolveImageUrl(null, opts)).toBeNull();
   });
+});
+
+describe('businessBackgroundSchema', () => {
+  it('acepta un color predefinido sin imagen', () => {
+    expect(
+      businessBackgroundSchema.safeParse({ background_preset: 'papel', background_url: null })
+        .success,
+    ).toBe(true);
+  });
+  it('exige imagen cuando el fondo es "imagen"', () => {
+    const r = businessBackgroundSchema.safeParse({
+      background_preset: 'imagen',
+      background_url: null,
+    });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(['background_url']);
+  });
+  it('rechaza fondos desconocidos', () => {
+    expect(
+      businessBackgroundSchema.safeParse({ background_preset: 'neon', background_url: null })
+        .success,
+    ).toBe(false);
+  });
+  it('todos los colores mantienen contraste ≥ 4.5:1 con el texto', () => {
+    const lum = (hex: string) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const l = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * l[0]! + 0.7152 * l[1]! + 0.0722 * l[2]!;
+    };
+    const muted = lum('#646075');
+    for (const p of backgroundPresets) {
+      expect((lum(p.color) + 0.05) / (muted + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+it('los ids de fondo coinciden con los colores más "imagen"', () => {
+  expect(backgroundPresetIds).toEqual([...backgroundPresets.map((p) => p.id), 'imagen']);
 });

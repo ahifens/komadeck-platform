@@ -1,6 +1,7 @@
 // Datos de DEMOSTRACIÓN en memoria (mismos que supabase/seed.sql) para tests e2e y
 // para ver la web sin Supabase (KOMADECK_FIXTURES=1). No se usan en producción.
 import type { PublicBusinessRow } from '@komadeck/shared/types';
+import { pageBackground } from './background';
 import { normalizeText } from './normalize';
 import { PAGE_SIZE, type Repository } from './repository';
 import type { Img, PublicBusiness, PublicWork } from './types';
@@ -30,6 +31,8 @@ const businesses: PublicBusinessRow[] = [
     social_links: { instagram: 'https://instagram.com/komadeck_demo' },
     is_demo: true,
     created_at: '2026-11-01T10:00:00Z',
+    background_preset: 'papel',
+    background_url: null,
   },
   {
     id: 'b0000000-0000-4000-8000-000000000002',
@@ -48,6 +51,8 @@ const businesses: PublicBusinessRow[] = [
     social_links: { linkedin: 'https://linkedin.com/company/komadeck-demo' },
     is_demo: true,
     created_at: '2026-11-02T10:00:00Z',
+    background_preset: 'claro',
+    background_url: null,
   },
 ];
 
@@ -118,6 +123,7 @@ function toPublic(b: PublicBusinessRow): PublicBusiness {
     cover: b.cover_url
       ? { url: `/${b.cover_url}`, width: 2400, height: 1000, alt: `Portada de ${b.name}` }
       : null,
+    background: pageBackground(b, (p) => `/${p}`),
   };
 }
 

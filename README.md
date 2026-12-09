@@ -142,7 +142,7 @@ Escanea el QR con **Expo Go** (Android) o con la cámara (iOS).
 | **Trabajos** | Lista con estado (publicado/borrador) y estado en cada red. Subir/editar: fotos desde cámara o galería (hasta 10, se comprimen a 2048 px y JPEG 80 % antes de subir), orden y portada, título, descripción, categoría, "Publicado en tu web" y "Publicar también en redes" con texto propio. Al guardar, la web se actualiza al momento ✨ Claude propone el texto para redes; cada red muestra su estado y puedes reintentar las que fallen. |
 | **Mensajes** | Bandeja unificada de chat y correo con filtros (no leídos, chat, correo), conversación en tiempo real, estado de entrega de cada correo, ✨ respuesta sugerida por Claude (la revisas tú) y contador de no leídos en la pestaña                                                                                                                                                                                                               |
 | **Clientes** | Buscador (nombre, email o teléfono, sin tildes), filtro por estado, alta manual. Ficha: estado editable, datos, notas, llamar/escribir, historial de conversaciones y trabajos relacionados                                                                                                                                                                                                                                                   |
-| **Ajustes**  | Perfil del negocio (logo, portada, dirección de la página, contacto, visibilidad), redes (enlaces y publicación automática) y notificaciones                                                                                                                                                                                                                                                                                                  |
+| **Ajustes**  | Perfil del negocio (logo, portada, dirección de la página, contacto, visibilidad), fondo de la página (6 colores claros o imagen propia con capa clara para que se lea el texto), redes (enlaces y publicación automática) y notificaciones                                                                                                                                                                                                   |
 
 ### Qué puedes probar
 
@@ -151,6 +151,7 @@ Escanea el QR con **Expo Go** (Android) o con la cámara (iOS).
 3. **Edita el trabajo:** reordena fotos (la primera es la portada), quita una, pásalo a borrador. Desaparece de la web.
 4. **Clientes:** busca "marta", filtra por "Presupuesto enviado", abre a Jorge y cambia su estado, añade notas y vincula un trabajo.
 5. **Ajustes → Perfil:** cambia el logo o la portada y revisa la web.
+6. **Ajustes → Fondo de tu página:** elige «Papel» o sube una imagen, guarda y recarga la web: el fondo cambia.
 
 ### Qué puedes probar en la Fase 1
 

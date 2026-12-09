@@ -14,7 +14,13 @@ export type BusinessCard = {
   cover: Img | null;
 };
 
-export type PublicBusiness = PublicBusinessRow & { logo: string | null; cover: Img | null };
+/** Fondo de la página pública: color base y, si la hay, imagen propia. */
+export type PageBackground = { color: string; image: string | null };
+export type PublicBusiness = PublicBusinessRow & {
+  logo: string | null;
+  cover: Img | null;
+  background: PageBackground;
+};
 
 export type PublicWork = Pick<
   WorkRow,

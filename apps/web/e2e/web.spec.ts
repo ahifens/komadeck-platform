@@ -41,6 +41,18 @@ test.describe('página del profesional', () => {
     await expect(page.getByRole('note')).toContainText('demostración');
   });
 
+  test('aplica el fondo elegido por el negocio', async ({ page }) => {
+    await page.goto('/estudio-lumen-demo');
+    const bg = page.getByTestId('page-background');
+    await expect(bg).toHaveAttribute('data-background', 'papel');
+    await expect(bg).toHaveCSS('background-color', 'rgb(246, 241, 231)');
+    await page.goto('/taller-roble-demo');
+    await expect(page.getByTestId('page-background')).toHaveCSS(
+      'background-color',
+      'rgb(248, 249, 250)',
+    );
+  });
+
   test('envía el formulario de contacto', async ({ page }) => {
     let payload: Record<string, unknown> | null = null;
     await page.route('https://contacto.test/**', async (route) => {
