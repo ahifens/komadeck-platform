@@ -143,3 +143,23 @@ insert into public.business_members (business_id, user_id, role, email, full_nam
 -- Invitación pendiente (para probar el alta: regístrate con este email y verás "Unirme").
 insert into public.business_invitations (business_id, email, role, invited_by) values
   ('b0000000-0000-4000-8000-000000000001', 'invitado@demo.komadeck.app', 'member', 'd0000000-0000-4000-8000-000000000001');
+
+-- ─── Calendario demo ──────────────────────────────────────────────────────
+-- Fechas relativas a hoy para que la demo siempre tenga plazos cerca.
+-- Lucía (dueña, rosa) y Nora (empleada, naranja) tienen color propio.
+update public.business_members set color = 'naranja'
+  where user_id = 'd0000000-0000-4000-8000-000000000003';
+insert into public.deadlines (business_id, title, due_date, notes, assignee_id, client_id, done, created_by) values
+  ('b0000000-0000-4000-8000-000000000001', 'Boceto del retrato para Marta', current_date + 2,
+   'Enviar dos propuestas de pose.', 'd0000000-0000-4000-8000-000000000001',
+   'f0000000-0000-4000-8000-000000000001', false, 'd0000000-0000-4000-8000-000000000001'),
+  ('b0000000-0000-4000-8000-000000000001', 'Hornear tazas esmaltadas', current_date + 4,
+   'Segunda cocción a 1.240 °C.', 'd0000000-0000-4000-8000-000000000003',
+   null, false, 'd0000000-0000-4000-8000-000000000001'),
+  ('b0000000-0000-4000-8000-000000000001', 'Entrega de portada a Jorge', current_date + 12,
+   'Archivo final en CMYK con sangrado.', 'd0000000-0000-4000-8000-000000000001',
+   'f0000000-0000-4000-8000-000000000002', false, 'd0000000-0000-4000-8000-000000000001'),
+  ('b0000000-0000-4000-8000-000000000001', 'Pedir papel de algodón', current_date - 1,
+   null, 'd0000000-0000-4000-8000-000000000003', null, false, 'd0000000-0000-4000-8000-000000000003'),
+  ('b0000000-0000-4000-8000-000000000001', 'Fotos de las tazas para la web', current_date - 3,
+   null, 'd0000000-0000-4000-8000-000000000003', null, true, 'd0000000-0000-4000-8000-000000000003');

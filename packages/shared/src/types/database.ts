@@ -1,4 +1,5 @@
 import type { BackgroundPreset } from './backgrounds';
+import type { MemberColor } from './calendar';
 /**
  * Tipos de la base de datos en el formato de `supabase gen types typescript`.
  * Si cambias migraciones, regénéralos con:
@@ -187,6 +188,20 @@ export type BusinessMemberRow = Timestamps & {
   role: BusinessRole;
   email: string | null;
   full_name: string | null;
+  color: MemberColor;
+};
+
+export type DeadlineRow = Timestamps & {
+  id: string;
+  business_id: string;
+  title: string;
+  due_date: string;
+  notes: string | null;
+  assignee_id: string | null;
+  client_id: string | null;
+  done: boolean;
+  created_by: string | null;
+  updated_at: string;
 };
 
 export type BusinessInvitationRow = Timestamps & {
@@ -270,11 +285,17 @@ export type Database = {
         'id' | 'created_at'
       >;
       pricing: Table<PricingRow, never>;
+      deadlines: Table<
+        DeadlineRow,
+        'business_id' | 'title' | 'due_date',
+        'id' | 'created_at' | 'updated_at'
+      >;
     };
     Views: {
       public_businesses: { Row: PublicBusinessRow; Relationships: [] };
     };
     Functions: {
+      set_member_color: { Args: { p_user_id: string; p_color: MemberColor }; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
       hit_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number };
