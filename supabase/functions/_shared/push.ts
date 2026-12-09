@@ -1,6 +1,7 @@
 // Notificaciones push con Expo. Sin dependencias de Deno (se testea con Vitest).
 
-export type PushKind = 'message' | 'new_client' | 'social';
+/** 'payment' (señal pagada) siempre se avisa: es dinero recibido. */
+export type PushKind = 'message' | 'new_client' | 'social' | 'payment';
 
 export type NotificationSettings = { messages: boolean; new_clients: boolean; social: boolean };
 
@@ -25,6 +26,7 @@ export type NotifierDeps = {
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
 function allowed(kind: PushKind, s: NotificationSettings) {
+  if (kind === 'payment') return true;
   return kind === 'message' ? s.messages : kind === 'new_client' ? s.new_clients : s.social;
 }
 

@@ -97,3 +97,17 @@ verify_jwt = false
 
 [functions.team-invite]
 verify_jwt = false
+
+# Cobros: verifican el token dentro de la función y usan las reglas de la base de datos.
+[functions.billing-connect]
+verify_jwt = false
+
+[functions.deposit-create]
+verify_jwt = false
+
+[functions.invoice-send]
+verify_jwt = false
+
+# Webhook de Stripe: se protege con la firma (STRIPE_WEBHOOK_SECRET).
+[functions.stripe-webhook]
+verify_jwt = false

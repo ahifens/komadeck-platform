@@ -7,3 +7,4 @@ export * from './contact';
 export * from './calendar';
 export * from './password';
 export * from './admin-pin';
+export * from './billing';

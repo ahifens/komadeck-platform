@@ -109,7 +109,12 @@ export function useUpdateClient(businessId: string) {
       patch,
     }: {
       id: string;
-      patch: Partial<Pick<ClientRow, 'name' | 'email' | 'phone' | 'status' | 'notes'>>;
+      patch: Partial<
+        Pick<
+          ClientRow,
+          'name' | 'email' | 'phone' | 'status' | 'notes' | 'tax_id' | 'billing_address'
+        >
+      >;
     }) => {
       const { data, error } = await supabase
         .from('clients')

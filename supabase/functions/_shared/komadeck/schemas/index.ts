@@ -8,3 +8,4 @@ export * from './contact.ts';
 export * from './calendar.ts';
 export * from './password.ts';
 export * from './admin-pin.ts';
+export * from './billing.ts';

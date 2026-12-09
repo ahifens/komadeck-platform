@@ -24,7 +24,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     if (!businessId) return;
     const open = (data: unknown) => {
       const id = conversationFromNotification(data);
-      if (id) router.push(`/messages/${id}`);
+      if (id) return router.push(`/messages/${id}`);
+      const clientId = (data as { clientId?: unknown } | null)?.clientId;
+      if (typeof clientId === 'string' && /^[0-9a-f-]{36}$/i.test(clientId))
+        router.push(`/clients/${clientId}`);
     };
     // App abierta desde una notificación estando cerrada.
     const last = Notifications.getLastNotificationResponse();

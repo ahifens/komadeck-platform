@@ -8,6 +8,8 @@ export type OutgoingEmail = {
   text: string;
   html: string;
   headers?: Record<string, string>;
+  /** Adjuntos en base64 (p. ej. la factura en PDF). */
+  attachments?: { filename: string; content: string }[];
 };
 
 export class ResendError extends Error {
@@ -53,6 +55,7 @@ export async function sendWithResend(
       text: email.text,
       html: email.html,
       headers: email.headers,
+      attachments: email.attachments,
     }),
   });
   const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string };

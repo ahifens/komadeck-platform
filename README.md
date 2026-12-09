@@ -18,6 +18,7 @@ Plataforma para ilustradores y artesanos: una **app móvil** para gestionar clie
 8. [Desplegar la web (Vercel o Render)](#desplegar-la-web-en-vercel)
 9. [Claude (sugerencias con IA)](#claude-sugerencias-con-ia)
 10. [Redes sociales con Make](#redes-sociales-con-make)
+    - [Cobros: señales con Stripe y facturas](#cobros-señales-con-stripe-y-facturas)
 11. [App en el móvil con EAS Build](#app-en-el-móvil-con-eas-build)
 12. [Lista de despliegue completa](#lista-de-despliegue-completa)
 13. [Datos de demostración](#datos-de-demostración)
@@ -223,6 +224,10 @@ KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
 | `social-publish`   | App (al guardar un trabajo)                   | Envía el trabajo al escenario de Make                                         |
 | `social-callback`  | Make                                          | Actualiza el estado de cada red y avisa al empresario                         |
 | `team-invite`      | App (Ajustes → Equipo)                        | Envía el email de invitación al equipo (o lo simula)                          |
+| `billing-connect`  | App (Ajustes → Facturación y cobros)          | Conecta el negocio con su propia cuenta de Stripe (Stripe Connect Express)    |
+| `deposit-create`   | App (ficha del cliente → Pedir señal)         | Crea la señal, el enlace de pago de Stripe y lo envía por correo              |
+| `stripe-webhook`   | Webhook de Stripe                             | Marca la señal como pagada (comprueba la firma) + push                        |
+| `invoice-send`     | App (factura)                                 | Genera el PDF de la factura y lo envía por correo como adjunto                |
 
 Todos los mensajes de clientes entran por estas funciones (los visitantes no pueden escribir directamente en la base de datos), así que todos generan aviso y pasan el antispam.
 
@@ -312,7 +317,7 @@ pnpm dlx supabase secrets set ALLOWED_ORIGINS=https://tu-dominio.com
 ```
 
 ```bash
-for f in contact-submit chat-start chat-send email-send email-inbound ai-social-text ai-reply-suggest social-publish social-callback team-invite; do pnpm dlx supabase functions deploy $f --no-verify-jwt; done
+for f in contact-submit chat-start chat-send email-send email-inbound ai-social-text ai-reply-suggest social-publish social-callback team-invite billing-connect deposit-create stripe-webhook invoice-send; do pnpm dlx supabase functions deploy $f --no-verify-jwt; done
 ```
 
 (Las funciones comprueban el token por su cuenta: los visitantes del chat usan sesiones anónimas y el webhook de Resend va firmado.)
@@ -413,6 +418,68 @@ En **Ajustes → Equipo**, el botón **Expulsar** aparece junto a cada persona q
   ```
 - ⚠️ **Esto calcula y muestra el coste, pero no cobra.** Para cobrar hace falta una pasarela de pago (por ejemplo, Stripe con suscripciones por cantidad).
 
+## Cobros: señales con Stripe y facturas
+
+Desde la ficha de cada cliente: **Pedir señal** y **Nueva factura**. En Ajustes → **Facturas y señales** está todo lo emitido, lo cobrado y lo pendiente.
+
+### Señales (pago por adelantado)
+
+1. Escribes el encargo, el precio total y el porcentaje (30 % por defecto). La app calcula la señal.
+2. Se crea un **enlace de pago de Stripe** y, si el cliente tiene email, se le envía por correo. También puedes compartirlo por WhatsApp.
+3. El cliente paga con tarjeta en la página de Stripe y vuelve a `/pago` en la web. La señal pasa a **Pagada** sola (webhook) y te llega un aviso al móvil.
+4. ¿Te ha pagado por transferencia, Bizum o en efectivo? Pulsa **Marcar pagada**. Esto funciona aunque no tengas Stripe.
+
+El enlace caduca en 24 horas (límite de Stripe); con **Crear enlace de pago** se hace otro.
+
+**El dinero va directamente a la cuenta de Stripe de cada negocio** (Stripe Connect Express). KomaDeck no lo toca ni cobra comisión. Stripe cobra la suya.
+
+### Facturas
+
+- Datos fiscales del negocio en Ajustes → **Facturación y cobros** (panel de administración, con PIN): nombre o razón social, NIF, dirección, IBAN, IVA e IRPF por defecto, porcentaje de señal y serie.
+- En la ficha del cliente puedes guardar su **NIF y dirección de facturación**.
+- **Nueva factura:** conceptos con cantidad y precio sin IVA, IVA (21, 10, 4 o 0 % con motivo de exención), retención de IRPF (0, 7 o 15 %) y vencimiento. Los totales se ven mientras escribes y las **señales ya pagadas se descuentan** de lo que falta por pagar.
+- **Numeración correlativa por año y sin huecos** (`F2026-0001`, `F2026-0002`…), calculada en la base de datos.
+- **Una factura emitida no se puede modificar ni borrar.** Solo cambia su estado: _Emitida_, _Enviada_ o _Cobrada_. Los datos del emisor y del cliente se guardan tal como estaban al emitirla.
+- **Ver PDF** abre la factura (A4, con IVA, IRPF, señal y pendiente). **Enviar factura** la manda al cliente por correo con el PDF adjunto, a través de Resend. Las respuestas van al email de contacto del negocio.
+
+Los totales se calculan igual en la app (`invoiceTotals` en `packages/shared`) y en la base de datos (`issue_invoice`), y hay tests que lo comprueban.
+
+### Quién puede hacer qué
+
+| Acción                                                   | Quién                                             |
+| -------------------------------------------------------- | ------------------------------------------------- |
+| Pedir señales, emitir facturas, enviarlas, marcar cobros | Todo el equipo (con la verificación en dos pasos) |
+| Datos fiscales y conectar Stripe                         | Dueño y administradores, con el PIN del panel     |
+| Marcar una señal como pagada con tarjeta                 | Solo el webhook de Stripe (con firma)             |
+
+### ⚠️ Lo que no hace (consulta a tu gestoría)
+
+- **No envía las facturas a Hacienda (VeriFactu)** ni hace facturas rectificativas. Si te equivocas en una factura, la rectificativa hay que hacerla aparte.
+- No hace facturas de anticipo: la señal cobrada se descuenta en la factura final como _ya pagado_.
+- Los tipos de IVA e IRPF dependen de tu actividad. La app solo ofrece los habituales.
+
+### Configurar Stripe (cuenta necesaria)
+
+Necesitas una **cuenta de Stripe** (gratis, en dashboard.stripe.com). **No pegues las claves en el chat ni en la app**: van solo como secretos de las Edge Functions.
+
+1. En Stripe, activa **Connect** (Ajustes → Connect) y elige cuentas **Express**.
+2. Copia la **clave secreta** (Desarrolladores → Claves de API; usa `sk_test_…` para probar) y guárdala:
+   ```bash
+   pnpm dlx supabase secrets set STRIPE_SECRET_KEY=sk_test_...
+   ```
+3. Crea el webhook (Desarrolladores → Webhooks → Añadir endpoint):
+   - URL: `https://<tu-proyecto>.supabase.co/functions/v1/stripe-webhook`
+   - Marca **«Escuchar eventos de cuentas conectadas»**.
+   - Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired` y `account.updated`.
+4. Copia su **secreto de firma** (`whsec_…`) y guárdalo:
+   ```bash
+   pnpm dlx supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...
+   ```
+5. Comprueba que `WEB_URL` apunta a tu web: Stripe devuelve al cliente a `WEB_URL/pago`.
+6. En la app, cada negocio entra en Ajustes → Facturación y cobros → **Conectar Stripe** y completa el alta de Stripe.
+
+Sin `STRIPE_SECRET_KEY` todo lo demás funciona: las señales se guardan y se marcan como pagadas a mano, y las facturas se emiten y se envían.
+
 ## Claude (sugerencias con IA)
 
 | Dónde                                                         | Qué hace                                                                                                                                                                | Qué no hace nunca                                  |
@@ -511,7 +578,7 @@ Genera un APK instalable para compartir. Para las tiendas: `eas build --profile 
    ```bash
    pnpm dlx supabase secrets set ALLOWED_ORIGINS=https://tu-web WEB_URL=https://tu-web RESEND_API_KEY=re_... ANTHROPIC_API_KEY=sk-ant-... MAKE_WEBHOOK_URL=https://hook... MAKE_CALLBACK_SECRET=...
    ```
-   Con dominio propio, añade `EMAIL_FROM`, `INBOUND_DOMAIN` y `RESEND_WEBHOOK_SECRET`.
+   Con dominio propio, añade `EMAIL_FROM`, `INBOUND_DOMAIN` y `RESEND_WEBHOOK_SECRET`. Para cobrar señales con tarjeta, añade `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` (ver _Cobros → Configurar Stripe_).
 3. **Funciones:** despliégalas con el bucle de la sección _Edge Functions → Desplegar_.
 4. **Web:** en Vercel o Render, con las variables de `apps/web/.env.example`.
 5. **App:** `apps/mobile/.env` con la URL y la anon key de Supabase, la URL de la web, `EAS_PROJECT_ID` y `EXPO_OWNER`; después `eas build`.
@@ -528,7 +595,7 @@ Genera un APK instalable para compartir. Para las tiendas: `eas build --profile 
 | Taller Roble (demo), carpintería artesanal en Bilbao     | `taller-roble-demo`  | `roble@demo.komadeck.app`  | `demo-komadeck-2026` |
 | Empleada de Estudio Lumen (rol empleado)                 | —                    | `equipo@demo.komadeck.app` | `demo-komadeck-2026` |
 
-Las imágenes de demostración son ilustraciones con el sello "DEMO", generadas por `apps/web/scripts/generate-demo-images.mjs` y servidas desde `apps/web/public/demo/`. Incluyen trabajos (uno en borrador), clientes en distintos estados, conversaciones de chat y correo, y publicaciones en redes con estados _publicado_, _error_ y _pendiente_. **No cargues el seed en producción.**
+Las imágenes de demostración son ilustraciones con el sello "DEMO", generadas por `apps/web/scripts/generate-demo-images.mjs` y servidas desde `apps/web/public/demo/`. Lumen tiene **datos fiscales ficticios** (NIF de ejemplo `B00000000`), una señal pagada por Bizum (Marta) y otra pendiente (Jorge), sin Stripe conectado. Incluyen trabajos (uno en borrador), clientes en distintos estados, conversaciones de chat y correo, y publicaciones en redes con estados _publicado_, _error_ y _pendiente_. **No cargues el seed en producción.**
 
 ## Calidad: lint, tipos y tests
 
@@ -582,5 +649,5 @@ Los tokens viven en `packages/shared/src/tokens` y los usan la app y la web. Son
 ## Seguridad y claves
 
 - Las apps solo usan la clave **pública** de Supabase. `createKomaClient` se niega a arrancar si detecta una clave secreta.
-- Los secretos (Anthropic, Resend, Make, service role) viven solo como secretos de las Edge Functions (`supabase secrets set`). Ni la app ni la web los conocen.
+- Los secretos (Anthropic, Resend, Make, Stripe, service role) viven solo como secretos de las Edge Functions (`supabase secrets set`). Ni la app ni la web los conocen.
 - Cada app tiene su `.env.example` sin valores reales; los `.env` están en `.gitignore`.

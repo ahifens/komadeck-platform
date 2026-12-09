@@ -8,6 +8,20 @@ export function createAdminClient() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+/**
+ * Cliente con el token de quien llama: la base de datos aplica sus reglas (equipo, dos pasos,
+ * PIN del panel). Úsalo para todo lo que la persona hace en nombre de su negocio.
+ */
+export function createUserClient(token: string) {
+  const url = Deno.env.get('SUPABASE_URL');
+  const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!url || !anon) throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY');
+  return createClient(url, anon, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+}
+
 /** Limitador de envíos respaldado por la función SQL public.hit_rate_limit. */
 export function rateLimiter(admin: ReturnType<typeof createAdminClient>) {
   return async (key: string, max: number, windowSeconds: number): Promise<boolean> => {

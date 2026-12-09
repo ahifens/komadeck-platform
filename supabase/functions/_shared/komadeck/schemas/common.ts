@@ -42,6 +42,7 @@ export const RESERVED_SLUGS = [
   'komadeck',
   '_next',
   'static',
+  'pago',
 ] as const;
 
 export const businessSlug = slug.refine((s) => !(RESERVED_SLUGS as readonly string[]).includes(s), {

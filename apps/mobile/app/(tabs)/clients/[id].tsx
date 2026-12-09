@@ -3,7 +3,7 @@ import { Alert, Linking, Modal, Pressable, ScrollView, View } from 'react-native
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { clientSchema } from '@komadeck/shared/schemas';
+import { clientBillingSchema, clientSchema } from '@komadeck/shared/schemas';
 import {
   channelLabels,
   clientStatusLabels,
@@ -22,7 +22,9 @@ import {
   Text,
   TextField,
 } from '@/components/ui';
+import { useBilling } from '@/api/billing';
 import { useClient, useDeleteClient, useLinkWork, useUpdateClient } from '@/api/clients';
+import { ClientBillingActions, DepositItem, InvoiceItem } from '@/features/billing/components';
 import { useWorks } from '@/api/works';
 import { relativeTime } from '@/features/clients/logic';
 import { zodFieldErrors, type FieldErrors } from '@/hooks/useZodForm';
@@ -39,8 +41,16 @@ export default function ClientDetailScreen() {
   const remove = useDeleteClient(business!.id);
   const link = useLinkWork(business!.id);
   const works = useWorks(business!.id);
+  const billing = useBilling(business!.id, id);
 
-  const [form, setForm] = useState({ name: '', email: '', phone: '', notes: '' });
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    notes: '',
+    tax_id: '',
+    billing_address: '',
+  });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -55,6 +65,8 @@ export default function ClientDetailScreen() {
         email: client.email ?? '',
         phone: client.phone ?? '',
         notes: client.notes ?? '',
+        tax_id: client.tax_id ?? '',
+        billing_address: client.billing_address ?? '',
       });
   }, [client]);
 
@@ -70,12 +82,23 @@ export default function ClientDetailScreen() {
     form.name !== client.name ||
     form.email !== (client.email ?? '') ||
     form.phone !== (client.phone ?? '') ||
-    form.notes !== (client.notes ?? '');
+    form.notes !== (client.notes ?? '') ||
+    form.tax_id !== (client.tax_id ?? '') ||
+    form.billing_address !== (client.billing_address ?? '');
 
   async function saveData() {
     setFormError(null);
     const parsed = clientSchema.safeParse({ ...form, status: client!.status });
-    if (!parsed.success) return setErrors(zodFieldErrors(parsed.error));
+    const fiscal = clientBillingSchema.safeParse({
+      tax_id: form.tax_id,
+      billing_address: form.billing_address,
+    });
+    if (!parsed.success || !fiscal.success)
+      return setErrors({
+        ...(parsed.success ? {} : zodFieldErrors(parsed.error)),
+        ...(fiscal.success ? {} : zodFieldErrors(fiscal.error)),
+      });
+    setErrors({});
     try {
       await update.mutateAsync({
         id,
@@ -84,6 +107,8 @@ export default function ClientDetailScreen() {
           email: parsed.data.email ?? null,
           phone: parsed.data.phone ?? null,
           notes: parsed.data.notes || null,
+          tax_id: fiscal.data.tax_id ?? null,
+          billing_address: fiscal.data.billing_address ?? null,
         },
       });
       setSaved(true);
@@ -100,8 +125,18 @@ export default function ClientDetailScreen() {
         text: 'Borrar',
         style: 'destructive',
         onPress: async () => {
-          await remove.mutateAsync(id);
-          router.back();
+          try {
+            await remove.mutateAsync(id);
+            router.back();
+          } catch (e) {
+            const fk = (e as { code?: string }).code === '23503';
+            Alert.alert(
+              'No se puede borrar',
+              fk
+                ? 'Este cliente tiene facturas o señales. Las facturas deben conservarse, así que no se puede borrar.'
+                : friendlyError(e),
+            );
+          }
         },
       },
     ]);
@@ -179,6 +214,19 @@ export default function ClientDetailScreen() {
           multiline
           placeholder="Presupuestos, medidas, preferencias…"
         />
+        <TextField
+          label="NIF (para facturas, opcional)"
+          value={form.tax_id}
+          onChangeText={(v) => setForm((f) => ({ ...f, tax_id: v }))}
+          error={errors.tax_id}
+          autoCapitalize="characters"
+        />
+        <TextField
+          label="Dirección de facturación (opcional)"
+          value={form.billing_address}
+          onChangeText={(v) => setForm((f) => ({ ...f, billing_address: v }))}
+          error={errors.billing_address}
+        />
         <FormError message={formError} />
         <Button
           title={saved ? 'Guardado ✓' : 'Guardar cambios'}
@@ -187,6 +235,31 @@ export default function ClientDetailScreen() {
           disabled={!dirty && !saved}
           loading={update.isPending}
         />
+      </Card>
+
+      <Card style={{ gap: 8 }}>
+        <Text variant="h3">Cobros</Text>
+        <ClientBillingActions clientId={id} />
+        {billing.isPending ? <Text muted>Cargando cobros…</Text> : null}
+        {billing.isError ? (
+          <Text muted>
+            No se han podido cargar los cobros.{' '}
+            <Text color={t.colors.accentText} onPress={() => billing.refetch()}>
+              Reintentar
+            </Text>
+          </Text>
+        ) : null}
+        {billing.data &&
+        billing.data.deposits.length === 0 &&
+        billing.data.invoices.length === 0 ? (
+          <Text muted>Sin señales ni facturas todavía.</Text>
+        ) : null}
+        {billing.data?.deposits.map((d) => (
+          <DepositItem key={d.id} deposit={d} businessId={business!.id} />
+        ))}
+        {billing.data?.invoices.map((i) => (
+          <InvoiceItem key={i.id} invoice={i} />
+        ))}
       </Card>
 
       <Card style={{ gap: 10 }}>

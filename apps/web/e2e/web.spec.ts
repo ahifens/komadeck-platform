@@ -122,3 +122,20 @@ test.describe('SEO global', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aviso legal');
   });
 });
+
+test.describe('Vuelta desde Stripe', () => {
+  test('confirma el pago de la señal y vuelve al profesional', async ({ page }) => {
+    await page.goto('/pago?estado=ok&negocio=estudio-lumen-demo');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('¡Pago recibido!');
+    await expect(
+      page.getByRole('link', { name: 'Volver a la página del profesional' }),
+    ).toHaveAttribute('href', '/estudio-lumen-demo');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+
+  test('pago cancelado y negocio no válido', async ({ page }) => {
+    await page.goto('/pago?estado=cancelado&negocio=<script>');
+    await expect(page.getByText('No se ha hecho ningún cargo')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ir a KomaDeck' })).toBeVisible();
+  });
+});

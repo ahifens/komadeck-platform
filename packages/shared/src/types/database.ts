@@ -1,5 +1,6 @@
 import type { BackgroundPreset } from './backgrounds';
 import type { MemberColor } from './calendar';
+import type { DepositStatus, InvoiceLine, InvoiceStatus, PaymentMethod } from './billing';
 /**
  * Tipos de la base de datos en el formato de `supabase gen types typescript`.
  * Si cambias migraciones, regénéralos con:
@@ -124,6 +125,8 @@ export type ClientRow = Timestamps & {
   notes: string | null;
   origin: ContactOrigin;
   last_contact_at: string | null;
+  tax_id: string | null;
+  billing_address: string | null;
   updated_at: string;
 };
 
@@ -189,6 +192,84 @@ export type BusinessMemberRow = Timestamps & {
   email: string | null;
   full_name: string | null;
   color: MemberColor;
+};
+
+export type BillingProfileRow = {
+  business_id: string;
+  legal_name: string;
+  tax_id: string;
+  address: string;
+  postal_code: string;
+  city: string;
+  province: string | null;
+  iban: string | null;
+  invoice_prefix: string;
+  default_vat: number;
+  default_irpf: number;
+  deposit_percent: number;
+  payment_terms: string | null;
+  stripe_account_id: string | null;
+  stripe_charges_enabled: boolean;
+  updated_at: string;
+};
+
+export type DepositRow = Timestamps & {
+  id: string;
+  business_id: string;
+  client_id: string;
+  concept: string;
+  total_cents: number;
+  percent: number;
+  amount_cents: number;
+  status: DepositStatus;
+  payment_method: PaymentMethod | null;
+  stripe_session_id: string | null;
+  checkout_url: string | null;
+  checkout_expires_at: string | null;
+  stripe_payment_intent: string | null;
+  paid_at: string | null;
+  invoice_id: string | null;
+  created_by: string | null;
+  updated_at: string;
+};
+
+export type InvoiceRow = Timestamps & {
+  id: string;
+  business_id: string;
+  client_id: string;
+  number: string;
+  year: number;
+  seq: number;
+  issue_date: string;
+  due_date: string | null;
+  lines: (InvoiceLine & { total_cents: number })[];
+  vat_rate: number;
+  irpf_rate: number;
+  vat_exempt_reason: string | null;
+  subtotal_cents: number;
+  vat_cents: number;
+  irpf_cents: number;
+  total_cents: number;
+  deposit_cents: number;
+  due_cents: number;
+  issuer: {
+    legal_name: string;
+    tax_id: string;
+    address: string;
+    postal_code: string;
+    city: string;
+    province: string | null;
+    iban: string | null;
+    payment_terms: string | null;
+  };
+  customer: { name: string; tax_id: string | null; address: string | null; email: string | null };
+  notes: string | null;
+  status: InvoiceStatus;
+  sent_at: string | null;
+  sent_to: string | null;
+  paid_at: string | null;
+  payment_method: PaymentMethod | null;
+  created_by: string | null;
 };
 
 export type AdminPinResult = { ok: boolean; message: string; unlocked_until: string | null };
@@ -292,11 +373,45 @@ export type Database = {
         'business_id' | 'title' | 'due_date',
         'id' | 'created_at' | 'updated_at'
       >;
+      billing_profiles: Table<
+        BillingProfileRow,
+        'business_id' | 'legal_name' | 'tax_id' | 'address' | 'postal_code' | 'city',
+        'updated_at'
+      >;
+      deposits: Table<DepositRow, never>;
+      invoices: Table<InvoiceRow, never>;
     };
     Views: {
       public_businesses: { Row: PublicBusinessRow; Relationships: [] };
     };
     Functions: {
+      create_deposit: {
+        Args: { p_client_id: string; p_concept: string; p_total_cents: number; p_percent: number };
+        Returns: DepositRow;
+      };
+      mark_deposit_paid: {
+        Args: { p_deposit_id: string; p_method: PaymentMethod };
+        Returns: DepositRow;
+      };
+      cancel_deposit: { Args: { p_deposit_id: string }; Returns: DepositRow };
+      issue_invoice: {
+        Args: {
+          p_client_id: string;
+          p_lines: InvoiceLine[];
+          p_vat_rate: number;
+          p_irpf_rate: number;
+          p_vat_exempt_reason?: string | null;
+          p_due_date?: string | null;
+          p_notes?: string | null;
+          p_deposit_ids?: string[];
+        };
+        Returns: InvoiceRow;
+      };
+      mark_invoice_sent: { Args: { p_invoice_id: string; p_to: string }; Returns: InvoiceRow };
+      mark_invoice_paid: {
+        Args: { p_invoice_id: string; p_method: PaymentMethod };
+        Returns: InvoiceRow;
+      };
       admin_pin_status: {
         Args: Record<string, never>;
         Returns: {
@@ -307,7 +422,10 @@ export type Database = {
         }[];
       };
       unlock_admin: { Args: { p_pin: string }; Returns: AdminPinResult[] };
-      set_admin_pin: { Args: { p_new: string; p_current?: string | null }; Returns: AdminPinResult[] };
+      set_admin_pin: {
+        Args: { p_new: string; p_current?: string | null };
+        Returns: AdminPinResult[];
+      };
       lock_admin: { Args: Record<string, never>; Returns: undefined };
       set_member_color: { Args: { p_user_id: string; p_color: MemberColor }; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };

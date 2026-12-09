@@ -37,6 +37,12 @@ export default function SettingsScreen() {
       description: 'Invitar, expulsar y cambiar permisos',
       href: '/settings/team',
     },
+    {
+      icon: 'wallet-outline',
+      label: 'Facturación y cobros',
+      description: 'Datos fiscales, IVA y conectar Stripe',
+      href: '/settings/billing',
+    },
   ];
   const rows: Row[] = [
     ...(isManager
@@ -49,6 +55,12 @@ export default function SettingsScreen() {
             href: '/settings/team' as Href,
           },
         ]),
+    {
+      icon: 'receipt-outline',
+      label: 'Facturas y señales',
+      description: 'Lo emitido, lo cobrado y lo pendiente',
+      href: '/settings/invoices',
+    },
     {
       icon: 'shield-checkmark-outline',
       label: 'Seguridad',

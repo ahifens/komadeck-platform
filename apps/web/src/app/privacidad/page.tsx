@@ -73,6 +73,11 @@ export default function PrivacyPage() {
           Unión Europea (Fráncfort)].
         </li>
         <li>Resend (envío de correos).</li>
+        <li>
+          Stripe (pago de señales con tarjeta). El pago se hace en la página de Stripe y el dinero
+          va a la cuenta de Stripe del profesional; KomaDeck no ve ni guarda los datos de tu
+          tarjeta.
+        </li>
         <li>Vercel (alojamiento de la web).</li>
       </ul>
       <p>

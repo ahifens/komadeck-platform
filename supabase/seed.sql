@@ -163,3 +163,22 @@ insert into public.deadlines (business_id, title, due_date, notes, assignee_id, 
    null, 'd0000000-0000-4000-8000-000000000003', null, false, 'd0000000-0000-4000-8000-000000000003'),
   ('b0000000-0000-4000-8000-000000000001', 'Fotos de las tazas para la web', current_date - 3,
    null, 'd0000000-0000-4000-8000-000000000003', null, true, 'd0000000-0000-4000-8000-000000000003');
+
+-- ─── Cobros demo ──────────────────────────────────────────────────────────
+-- Datos fiscales FICTICIOS (NIF B00000000 de ejemplo). Sin Stripe conectado: para cobrar
+-- señales con tarjeta hay que conectar una cuenta de Stripe desde la app.
+insert into public.billing_profiles (business_id, legal_name, tax_id, address, postal_code, city,
+  province, default_vat, default_irpf, deposit_percent, payment_terms) values
+  ('b0000000-0000-4000-8000-000000000001', 'Estudio Lumen (demo) — datos ficticios', 'B00000000',
+   'Calle de Ejemplo 1 (demo)', '46001', 'Valencia', 'Valencia', 21, 0, 30,
+   'DEMO: pago por transferencia en 15 días.');
+update public.clients set tax_id = '00000000T', billing_address = 'Dirección de ejemplo (demo), Valencia'
+  where id = 'f0000000-0000-4000-8000-000000000001';
+insert into public.deposits (business_id, client_id, concept, total_cents, percent, amount_cents,
+  status, payment_method, paid_at, created_by) values
+  ('b0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001',
+   'Retrato a acuarela 30×40 (demo)', 24000, 30, 7200, 'paid', 'bizum', now() - interval '3 days',
+   'd0000000-0000-4000-8000-000000000001'),
+  ('b0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000002',
+   'Portada de libro (demo)', 45000, 40, 18000, 'pending', null, null,
+   'd0000000-0000-4000-8000-000000000001');
