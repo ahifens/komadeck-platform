@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { AppState } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import type { BusinessRole, BusinessRow } from '@komadeck/shared/types';
@@ -98,6 +99,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setBusinessLoaded(false);
     void loadBusiness();
   }, [loadBusiness]);
+
+  // Al volver a la app se comprueba de nuevo el equipo: si alguien te ha expulsado,
+  // dejas de ver el negocio al momento (la RLS ya lo impide en el servidor).
+  useEffect(() => {
+    if (!userId) return;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') void loadBusiness();
+    });
+    return () => sub.remove();
+  }, [userId, loadBusiness]);
 
   const queryClient = useQueryClient();
   const signOut = useCallback(async () => {

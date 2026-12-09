@@ -31,6 +31,8 @@ import {
   invitableRoles,
   memberActions,
   usageSummary,
+  expelDone,
+  expelWarning,
 } from '@/features/team/logic';
 import { relativeTime } from '@/features/clients/logic';
 import { friendlyError } from '@/lib/errors';
@@ -115,12 +117,9 @@ export default function TeamScreen() {
     }
     if (actions.canRemove) {
       buttons.push({
-        text: 'Quitar del equipo',
+        text: 'Expulsar del equipo',
         style: 'destructive',
-        onPress: () =>
-          remove.mutate(m.user_id, {
-            onError: (e) => setMessage({ ok: false, text: friendlyError(e) }),
-          }),
+        onPress: () => confirmExpel(m),
       });
     }
     if (actions.canLeave) {
@@ -130,6 +129,22 @@ export default function TeamScreen() {
     Alert.alert(name, businessRoleLabels[m.role], [
       ...buttons,
       { text: 'Cancelar', style: 'cancel' },
+    ]);
+  }
+
+  function confirmExpel(m: (typeof members)[number]) {
+    const name = m.full_name || m.email || 'esta persona';
+    Alert.alert(`¿Expulsar a ${name}?`, expelWarning(name, business!.name), [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Expulsar',
+        style: 'destructive',
+        onPress: () =>
+          remove.mutate(m.user_id, {
+            onSuccess: (freed) => setMessage({ ok: true, text: expelDone(name, freed) }),
+            onError: (e) => setMessage({ ok: false, text: friendlyError(e) }),
+          }),
+      },
     ]);
   }
 
@@ -194,6 +209,15 @@ export default function TeamScreen() {
                 ) : null}
               </View>
               <Pill label={businessRoleLabels[m.role]} />
+              {actions.canRemove ? (
+                <Button
+                  title="Expulsar"
+                  variant="ghost"
+                  accessibilityLabel={`Expulsar a ${m.full_name || m.email}`}
+                  onPress={() => confirmExpel(m)}
+                  loading={remove.isPending && remove.variables === m.user_id}
+                />
+              ) : null}
               {actionable ? (
                 <Button
                   title="···"

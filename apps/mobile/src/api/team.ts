@@ -97,12 +97,19 @@ export function useRevokeInvitation(businessId: string) {
 
 export function useRemoveMember(businessId: string) {
   const refresh = useRefreshTeam(businessId);
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (userId: string) => {
-      const { error } = await supabase.rpc('remove_member', { p_user_id: userId });
+    /** Expulsa a la persona y devuelve cuántos plazos suyos han quedado sin asignar. */
+    mutationFn: async (userId: string): Promise<number> => {
+      const { data, error } = await supabase.rpc('remove_member', { p_user_id: userId });
       if (error) throw error;
+      return data ?? 0;
     },
-    onSuccess: refresh,
+    onSuccess: () => {
+      refresh();
+      // Sus plazos pendientes pasan a «Sin asignar»: refresca el calendario.
+      void qc.invalidateQueries({ queryKey: ['deadlines', businessId] });
+    },
   });
 }
 

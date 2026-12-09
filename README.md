@@ -385,6 +385,15 @@ Los avisos push de mensajes y clientes nuevos llegan a los móviles de **todo el
 
 Usuario de demostración: `equipo@demo.komadeck.app` / `demo-komadeck-2026` (empleada de Estudio Lumen). También hay una invitación pendiente para `invitado@demo.komadeck.app`: regístrate con ese email para probar el «Unirme».
 
+### Expulsar a alguien del equipo
+
+En **Ajustes → Equipo**, el botón **Expulsar** aparece junto a cada persona que puedes sacar: el dueño puede expulsar a cualquiera (menos a sí mismo) y un administrador solo a empleados. Antes de hacerlo, la app pide confirmación.
+
+- Pierde el acceso al momento: la base de datos deja de enseñarle clientes, mensajes, trabajos y calendario, y su móvil deja de recibir avisos.
+- Sus plazos pendientes del calendario pasan a «Sin asignar» (los hechos se conservan) y la app te dice cuántos.
+- Deja de contar en la tarifa por miembros.
+- Si cambias de idea, vuelve a invitarle.
+
 ### Tarifa por miembros
 
 - **Plan base: 15 € al mes**, con **5 miembros** incluidos (dueño incluido). Cada miembro extra cuesta **2 € al mes**.

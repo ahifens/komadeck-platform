@@ -50,6 +50,22 @@ export function memberActions(me: BusinessRole, target: BusinessRole, isSelf: bo
   };
 }
 
+/** Texto de confirmación al expulsar a alguien del equipo. */
+export function expelWarning(name: string, businessName: string): string {
+  return `${name} perderá al momento el acceso a ${businessName}: clientes, mensajes, trabajos y calendario. Sus plazos pendientes quedarán «Sin asignar». Si cambias de idea, puedes volver a invitarle.`;
+}
+
+/** Mensaje tras expulsar: incluye los plazos que han quedado libres. */
+export function expelDone(name: string, freed: number): string {
+  const tail =
+    freed === 0
+      ? ''
+      : freed === 1
+        ? ' Tenía 1 plazo pendiente: ahora está «Sin asignar» en el calendario.'
+        : ` Tenía ${freed} plazos pendientes: ahora están «Sin asignar» en el calendario.`;
+  return `Has expulsado a ${name} del equipo.${tail}`;
+}
+
 /** Roles que puede asignar al invitar. */
 export function invitableRoles(me: BusinessRole | null): ('admin' | 'member')[] {
   if (me === 'owner') return ['member', 'admin'];

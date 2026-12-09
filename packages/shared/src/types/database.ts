@@ -354,7 +354,7 @@ export type Database = {
       };
       my_invitations: { Args: Record<string, never>; Returns: MyInvitation[] };
       accept_invitation: { Args: { p_invitation_id: string }; Returns: string };
-      remove_member: { Args: { p_user_id: string }; Returns: undefined };
+      remove_member: { Args: { p_user_id: string }; Returns: number };
       set_member_role: { Args: { p_user_id: string; p_role: BusinessRole }; Returns: undefined };
       leave_business: { Args: Record<string, never>; Returns: undefined };
       team_usage: { Args: Record<string, never>; Returns: TeamUsage[] };

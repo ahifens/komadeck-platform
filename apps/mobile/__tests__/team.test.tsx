@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { TeamUsage } from '@komadeck/shared/types';
 import {
   inviteCostWarning,
@@ -90,11 +90,12 @@ jest.mock('expo-router', () => ({ Stack: { Screen: () => null } }));
 const mockTeam = jest.fn();
 const mockInvite = jest.fn();
 const noop = () => ({ mutate: jest.fn(), isPending: false });
+const mockRemove = jest.fn();
 jest.mock('@/api/team', () => ({
   useTeam: () => mockTeam(),
   useInvite: () => ({ mutateAsync: mockInvite, isPending: false }),
   useRevokeInvitation: noop,
-  useRemoveMember: noop,
+  useRemoveMember: () => ({ mutate: mockRemove, isPending: false }),
   useSetRole: noop,
   useLeaveBusiness: noop,
 }));
@@ -195,5 +196,51 @@ describe('TeamScreen', () => {
     expect(screen.queryByText('Invitar a alguien')).toBeNull();
     expect(screen.getByText(/solo el dueño o un administrador pueden invitar/)).toBeTruthy();
     expect(screen.getByText('Salir del equipo')).toBeTruthy();
+  });
+
+  it('el dueño expulsa a un miembro tras confirmar y ve cuántos plazos quedan libres', async () => {
+    mockAuth.mockReturnValue({
+      business: { id: 'b1', name: 'Lumen' },
+      session: { user: { id: 'u1' } },
+      role: 'owner',
+      isManager: true,
+    });
+    mockTeam.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: { members, invitations: [], usage: usage({ members: 2 }) },
+    });
+    mockRemove.mockImplementation((_id: string, o: { onSuccess: (n: number) => void }) =>
+      o.onSuccess(2),
+    );
+    await wrap();
+    // El dueño no tiene botón de expulsar sobre sí mismo.
+    expect(screen.queryByLabelText('Expulsar a Lucía')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Expulsar a Nora'));
+    expect(mockRemove).not.toHaveBeenCalled();
+    const [title, body, buttons] = (Alert.alert as jest.Mock).mock.calls.at(-1)!;
+    expect(title).toBe('¿Expulsar a Nora?');
+    expect(body).toMatch(/Sin asignar/);
+    await act(async () => buttons.find((b: { text: string }) => b.text === 'Expulsar').onPress());
+    expect(mockRemove).toHaveBeenCalledWith('u2', expect.anything());
+    expect(
+      await screen.findByText(/Has expulsado a Nora del equipo. Tenía 2 plazos pendientes/),
+    ).toBeTruthy();
+  });
+
+  it('un empleado no puede expulsar a nadie', async () => {
+    mockAuth.mockReturnValue({
+      business: { id: 'b1', name: 'Lumen' },
+      session: { user: { id: 'u2' } },
+      role: 'member',
+      isManager: false,
+    });
+    mockTeam.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: { members, invitations: [], usage: usage({ members: 2 }) },
+    });
+    await wrap();
+    expect(screen.queryByText('Expulsar')).toBeNull();
   });
 });
