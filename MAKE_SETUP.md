@@ -67,9 +67,9 @@ Make necesita recibir **un ejemplo** para saber qué campos llegan.
    ```bash
    curl -X POST "https://hook.eu1.make.com/abc123..." -H "Content-Type: application/json" -d '{
      "work_id": "c0000000-0000-4000-8000-000000000001",
-     "title": "Cocina abierta en Ruzafa",
-     "text": "¡Nueva cocina terminada! Isla de roble y mucha luz. #interiorismo #valencia",
-     "link": "https://tu-web.com/estudio-lumen/trabajos/cocina-abierta-en-ruzafa",
+     "title": "Retrato ilustrado de Luna",
+     "text": "¡Nuevo retrato terminado! Acuarela sobre papel de algodón. #ilustracion #valencia",
+     "link": "https://tu-web.com/estudio-lumen/trabajos/retrato-ilustrado-de-luna",
      "image_url": "https://picsum.photos/id/1/1080/1080.jpg",
      "image_urls": ["https://picsum.photos/id/1/1080/1080.jpg"],
      "business_name": "Estudio Lumen",

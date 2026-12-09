@@ -11,7 +11,7 @@ export function Header() {
             href="/#profesionales"
             className="rounded-full px-4 py-2 text-sm font-medium text-koma-ink hover:bg-koma-line"
           >
-            Profesionales
+            Directorio
           </Link>
         </nav>
       </div>

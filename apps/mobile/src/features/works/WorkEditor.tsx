@@ -271,7 +271,7 @@ export function WorkEditor({ existing }: { existing?: WorkWithImages }) {
         onChangeText={(v) => set('title', v)}
         error={errors.title}
         maxLength={120}
-        placeholder="Cocina abierta en Ruzafa"
+        placeholder="Lámina botánica en acuarela"
       />
       <TextField
         label="Descripción (opcional)"
@@ -288,7 +288,7 @@ export function WorkEditor({ existing }: { existing?: WorkWithImages }) {
         onChangeText={(v) => set('category', v)}
         error={errors.category}
         maxLength={60}
-        placeholder="Cocinas, Baños, Mobiliario…"
+        placeholder="Retratos, Cerámica, Joyería…"
       />
       {categories.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

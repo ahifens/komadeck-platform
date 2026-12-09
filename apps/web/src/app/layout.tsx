@@ -8,7 +8,10 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
-  title: { default: `${SITE_NAME}: profesionales y sus trabajos`, template: `%s · ${SITE_NAME}` },
+  title: {
+    default: `${SITE_NAME}: ilustradores, artesanos y sus obras`,
+    template: `%s · ${SITE_NAME}`,
+  },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   openGraph: { type: 'website', siteName: SITE_NAME, locale: 'es_ES' },

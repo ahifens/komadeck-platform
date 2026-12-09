@@ -30,7 +30,7 @@ describe('search_businesses', () => {
   });
 
   it('filtra por sector y ciudad y pagina', async () => {
-    expect((await search([null, 'interiorismo', null, 24, 0])).rows.map((x) => x.slug)).toEqual([
+    expect((await search([null, 'ilustración', null, 24, 0])).rows.map((x) => x.slug)).toEqual([
       'estudio-lumen-demo',
     ]);
     expect((await search([null, null, 'Bilbao', 24, 0])).rows.map((x) => x.slug)).toEqual([

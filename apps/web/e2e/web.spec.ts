@@ -3,14 +3,16 @@ import { expect, test } from '@playwright/test';
 test.describe('directorio', () => {
   test('lista los profesionales y busca sin tildes', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Encuentra profesionales');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Encuentra ilustradores y artesanos',
+    );
     await expect(page.getByRole('link', { name: 'Estudio Lumen (demo)' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Taller Roble (demo)' })).toBeVisible();
 
     await page.getByLabel('¿Qué buscas?').fill('carpinteria');
     await page.getByRole('button', { name: 'Buscar' }).click();
     await expect(page).toHaveURL(/q=carpinteria/);
-    await expect(page.getByText('1 profesional')).toBeVisible();
+    await expect(page.getByText('1 resultado')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Estudio Lumen (demo)' })).toHaveCount(0);
   });
 
@@ -18,14 +20,14 @@ test.describe('directorio', () => {
     await page.goto('/?q=astronauta');
     await expect(page.getByText('No hemos encontrado a nadie con esos filtros')).toBeVisible();
     await page.getByRole('link', { name: 'Quitar filtros' }).click();
-    await expect(page.getByText('2 profesionales')).toBeVisible();
+    await expect(page.getByText('2 resultados')).toBeVisible();
   });
 });
 
 test.describe('página del profesional', () => {
   test('tiene metadatos SEO y Open Graph', async ({ page }) => {
     await page.goto('/estudio-lumen-demo');
-    await expect(page).toHaveTitle(/Estudio Lumen \(demo\) · Interiorismo · Valencia · KomaDeck/);
+    await expect(page).toHaveTitle(/Estudio Lumen \(demo\) · Ilustración · Valencia · KomaDeck/);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
       /opengraph-image/,
@@ -55,7 +57,7 @@ test.describe('página del profesional', () => {
     const form = page.getByRole('form', { name: /Contactar con/ });
     await form.getByLabel('Nombre').fill('Marta');
     await form.getByLabel('Email').fill('marta@example.com');
-    await form.getByLabel('Mensaje').fill('Hola, quiero reformar la cocina de mi piso.');
+    await form.getByLabel('Mensaje').fill('Hola, quiero encargar un retrato de mi gato.');
     await form.getByRole('button', { name: 'Enviar mensaje' }).click();
     await expect(form.getByText('Tienes que aceptar la política de privacidad')).toBeVisible();
     await page.waitForTimeout(2600); // antispam: tiempo mínimo de relleno
@@ -72,15 +74,15 @@ test.describe('página del profesional', () => {
 
 test.describe('detalle de trabajo', () => {
   test('lightbox accesible con teclado y foto real en Open Graph', async ({ page }) => {
-    await page.goto('/estudio-lumen-demo/trabajos/cocina-abierta-en-ruzafa');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cocina abierta en Ruzafa');
+    await page.goto('/estudio-lumen-demo/trabajos/retrato-ilustrado-de-luna');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Retrato ilustrado de Luna');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
       /\/demo\/lumen-1\.jpg$/,
     );
 
     await page.getByRole('button', { name: /Ampliar imagen 1 de 2/ }).click();
-    const dialog = page.getByRole('dialog', { name: /Imágenes de Cocina abierta/ });
+    const dialog = page.getByRole('dialog', { name: /Imágenes de Retrato ilustrado de Luna/ });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('1 de 2')).toBeVisible();
     await page.keyboard.press('ArrowRight');

@@ -24,7 +24,7 @@ const req = (body: unknown) =>
     headers: { authorization: 'Bearer t', 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
-const business = { name: 'Estudio Lumen', sector: 'Interiorismo', city: 'Valencia', tagline: null };
+const business = { name: 'Estudio Lumen', sector: 'Ilustración', city: 'Valencia', tagline: null };
 
 describe('prompts', () => {
   it('el contenido del usuario no puede cerrar etiquetas ni inyectar instrucciones', () => {

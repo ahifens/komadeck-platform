@@ -55,7 +55,7 @@ export const optionalUrl = z
   .transform((v) => (v ? v : undefined))
   .pipe(z.url({ message: 'Escribe una URL completa (https://…)' }).optional());
 
-/** Convierte un texto en slug: "Cocina en Ruzafa" → "cocina-en-ruzafa". */
+/** Convierte un texto en slug: "Retrato de Luna" → "retrato-de-luna". */
 export function slugify(input: string, maxLength = 60): string {
   return input
     .normalize('NFD')

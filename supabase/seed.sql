@@ -35,15 +35,15 @@ insert into public.businesses (
 ) values
   ('b0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000001',
    'Estudio Lumen (demo)', 'estudio-lumen-demo',
-   'Interiorismo cálido para casas y pequeños locales',
-   'Negocio de DEMOSTRACIÓN. Estudio de interiorismo ficticio en Valencia: reformas integrales, cocinas y locales con mucha luz natural.',
-   'demo/lumen-logo.png', 'demo/lumen-cover.jpg', 'Interiorismo', 'Valencia',
+   'Ilustración por encargo y cerámica hecha a mano',
+   'Negocio de DEMOSTRACIÓN. Estudio ficticio de ilustración y cerámica en Valencia: retratos por encargo, portadas de libros y piezas de gres pintadas a mano.',
+   'demo/lumen-logo.png', 'demo/lumen-cover.jpg', 'Ilustración', 'Valencia',
    'lumen@demo.komadeck.app', '+34 600 000 001', null,
    '{"instagram":"https://instagram.com/komadeck_demo"}', '{instagram,facebook}', true),
   ('b0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000002',
    'Taller Roble (demo)', 'taller-roble-demo',
-   'Carpintería a medida y muebles de madera maciza',
-   'Negocio de DEMOSTRACIÓN. Taller de carpintería ficticio en Bilbao: mobiliario a medida, restauración y cocinas de madera.',
+   'Carpintería artesanal y muebles de madera maciza',
+   'Negocio de DEMOSTRACIÓN. Taller de carpintería artesanal ficticio en Bilbao: mobiliario a medida, restauración y piezas de madera hechas a mano.',
    'demo/roble-logo.png', 'demo/roble-cover.jpg', 'Carpintería', 'Bilbao',
    'roble@demo.komadeck.app', '+34 600 000 002', null,
    '{"linkedin":"https://linkedin.com/company/komadeck-demo"}', '{linkedin}', true);
@@ -51,17 +51,17 @@ insert into public.businesses (
 -- ─── Trabajos demo ────────────────────────────────────────────────────────
 insert into public.works (id, business_id, title, slug, description, category, published, publish_to_social, created_at) values
   ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
-   'Cocina abierta en Ruzafa', 'cocina-abierta-en-ruzafa',
-   'Reforma de una cocina de 9 m² que se abre al salón con una isla de roble y encimera de microcemento.',
-   'Cocinas', true, false, now() - interval '20 days'),
+   'Retrato ilustrado de Luna', 'retrato-ilustrado-de-luna',
+   'Retrato en acuarela de una perra para regalo de cumpleaños, en papel de algodón de 30 × 40 cm.',
+   'Retratos', true, false, now() - interval '20 days'),
   ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001',
-   'Cafetería de barrio', 'cafeteria-de-barrio',
-   'Diseño completo de una cafetería de 40 m²: mostrador de terrazo, bancos corridos y luz cálida.',
-   'Locales', true, true, now() - interval '9 days'),
+   'Juego de tazas esmaltadas', 'juego-de-tazas-esmaltadas',
+   'Tazas de gres torneadas a mano, con esmalte azul y golondrinas pintadas a pincel.',
+   'Cerámica', true, true, now() - interval '9 days'),
   ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001',
-   'Dormitorio en tonos arena', 'dormitorio-en-tonos-arena',
-   'Borrador: propuesta de dormitorio principal con cabecero tapizado.',
-   'Dormitorios', false, false, now() - interval '2 days'),
+   'Portada para novela juvenil', 'portada-para-novela-juvenil',
+   'Borrador: boceto de portada con la protagonista en un bosque de noche.',
+   'Portadas', false, false, now() - interval '2 days'),
   ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002',
    'Mesa de comedor de nogal', 'mesa-de-comedor-de-nogal',
    'Mesa de 2,40 m en nogal macizo con patas en forma de V y acabado al aceite.',
@@ -72,19 +72,19 @@ insert into public.works (id, business_id, title, slug, description, category, p
    'Restauración', true, false, now() - interval '4 days');
 
 insert into public.work_images (work_id, business_id, storage_path, width, height, alt, position) values
-  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'demo/lumen-1.jpg', 1600, 1200, 'Cocina abierta con isla de roble (imagen de demostración)', 0),
-  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'demo/lumen-2.jpg', 1200, 1600, 'Detalle de encimera de microcemento (imagen de demostración)', 1),
-  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'demo/lumen-3.jpg', 1600, 1200, 'Mostrador de terrazo en cafetería (imagen de demostración)', 0),
-  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'demo/lumen-4.jpg', 1600, 1200, 'Dormitorio en tonos arena (imagen de demostración)', 0),
+  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'demo/lumen-1.jpg', 1600, 1200, 'Retrato en acuarela de una perra (imagen de demostración)', 0),
+  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'demo/lumen-2.jpg', 1200, 1600, 'Detalle del papel de algodón y las aguadas (imagen de demostración)', 1),
+  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'demo/lumen-3.jpg', 1600, 1200, 'Tazas de gres con esmalte azul (imagen de demostración)', 0),
+  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'demo/lumen-4.jpg', 1600, 1200, 'Portada para novela juvenil (imagen de demostración)', 0),
   ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002', 'demo/roble-1.jpg', 1600, 1200, 'Mesa de nogal con patas en V (imagen de demostración)', 0),
   ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002', 'demo/roble-2.jpg', 1200, 1600, 'Veta del nogal al aceite (imagen de demostración)', 1),
   ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 'demo/roble-3.jpg', 1600, 1200, 'Cómoda restaurada (imagen de demostración)', 0);
 
 insert into public.social_posts (work_id, business_id, network, status, text, url) values
   ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'instagram', 'published',
-   'Una cafetería de barrio con alma de terrazo ☕ #interiorismo #valencia (demo)', 'https://instagram.com/p/demo'),
+   'Tazas de gres pintadas a mano, una a una ☕ #ceramica #valencia (demo)', 'https://instagram.com/p/demo'),
   ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'facebook', 'error',
-   'Una cafetería de barrio con alma de terrazo ☕ (demo)', null),
+   'Tazas de gres pintadas a mano, una a una ☕ (demo)', null),
   ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002', 'linkedin', 'pending',
    'Nueva pieza del taller: mesa de comedor en nogal macizo. (demo)', null);
 update public.social_posts set error = 'Demo: el token de Facebook ha caducado en Make.' where status = 'error';
@@ -92,24 +92,24 @@ update public.social_posts set error = 'Demo: el token de Facebook ha caducado e
 -- ─── Clientes, conversaciones y mensajes demo ────────────────────────────
 insert into public.clients (id, business_id, name, email, phone, status, notes, origin) values
   ('f0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Marta Demo', 'marta@example.com', '+34 611 111 111', 'new', null, 'form'),
-  ('f0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Jorge Demo', 'jorge@example.com', null, 'quote_sent', 'Quiere reformar el baño en primavera. Presupuesto enviado el lunes.', 'chat'),
+  ('f0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Jorge Demo', 'jorge@example.com', null, 'quote_sent', 'Quiere la portada de su novela juvenil para primavera. Presupuesto enviado el lunes.', 'chat'),
   ('f0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'Ane Demo', 'ane@example.com', null, 'client', 'Encargó la mesa de nogal.', 'email');
 
 insert into public.client_works (client_id, work_id, business_id) values
   ('f0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002');
 
 insert into public.conversations (id, business_id, client_id, channel, subject) values
-  ('10000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001', 'email', 'Reforma de cocina'),
+  ('10000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001', 'email', 'Encargo de retrato'),
   ('10000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000002', 'chat', null),
   ('10000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000003', 'email', 'Mesa de comedor');
 
 insert into public.messages (conversation_id, business_id, author, body, created_at) values
   ('10000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'client',
-   'Hola, vi la cocina de Ruzafa y me encantó. ¿Hacéis reformas en Burjassot? (mensaje demo)', now() - interval '3 hours'),
+   'Hola, vi el retrato de Luna y me encantó. ¿Aceptas encargos de retratos de mascotas para regalo? (mensaje demo)', now() - interval '3 hours'),
   ('10000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'client',
-   '¿Cuánto tardaríais en reformar un baño de 5 m²? (mensaje demo)', now() - interval '3 days'),
+   '¿Cuánto tardarías en ilustrar la portada de un libro? (mensaje demo)', now() - interval '3 days'),
   ('10000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'business',
-   '¡Hola Jorge! Unas tres semanas. Te paso presupuesto hoy mismo. (mensaje demo)', now() - interval '3 days' + interval '20 minutes'),
+   '¡Hola Jorge! Unas tres semanas, con dos rondas de cambios. Te paso presupuesto hoy mismo. (mensaje demo)', now() - interval '3 days' + interval '20 minutes'),
   ('10000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'client',
    'La mesa ha quedado preciosa, ¡gracias! (mensaje demo)', now() - interval '1 day');
 

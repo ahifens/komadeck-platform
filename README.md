@@ -1,6 +1,6 @@
 # KomaDeck
 
-Plataforma para profesionales y pequeños negocios: una **app móvil** para gestionar clientes, subir trabajos y responder mensajes, y una **web pública** con el portfolio de cada negocio y formas de contacto (formulario y chat en directo).
+Plataforma para ilustradores y artesanos: una **app móvil** para gestionar clientes y encargos, subir obras y responder mensajes, y una **web pública** con el portfolio de cada negocio y formas de contacto (formulario y chat en directo).
 
 > **Estado:** las 5 fases completadas: base de datos con RLS, web pública (portfolio, contacto y chat en directo), app (trabajos, clientes, mensajes y avisos push), sugerencias de Claude y publicación en redes con Make.
 
@@ -478,11 +478,11 @@ Genera un APK instalable para compartir. Para las tiendas: `eas build --profile 
 
 `supabase/seed.sql` crea **2 negocios ficticios**, marcados con `is_demo = true` y "(demo)" en el nombre:
 
-| Negocio                                        | Slug                 | Usuario                    | Contraseña           |
-| ---------------------------------------------- | -------------------- | -------------------------- | -------------------- |
-| Estudio Lumen (demo), interiorismo en Valencia | `estudio-lumen-demo` | `lumen@demo.komadeck.app`  | `demo-komadeck-2026` |
-| Taller Roble (demo), carpintería en Bilbao     | `taller-roble-demo`  | `roble@demo.komadeck.app`  | `demo-komadeck-2026` |
-| Empleada de Estudio Lumen (rol empleado)       | —                    | `equipo@demo.komadeck.app` | `demo-komadeck-2026` |
+| Negocio                                                  | Slug                 | Usuario                    | Contraseña           |
+| -------------------------------------------------------- | -------------------- | -------------------------- | -------------------- |
+| Estudio Lumen (demo), ilustración y cerámica en Valencia | `estudio-lumen-demo` | `lumen@demo.komadeck.app`  | `demo-komadeck-2026` |
+| Taller Roble (demo), carpintería artesanal en Bilbao     | `taller-roble-demo`  | `roble@demo.komadeck.app`  | `demo-komadeck-2026` |
+| Empleada de Estudio Lumen (rol empleado)                 | —                    | `equipo@demo.komadeck.app` | `demo-komadeck-2026` |
 
 Las imágenes de demostración son ilustraciones con el sello "DEMO", generadas por `apps/web/scripts/generate-demo-images.mjs` y servidas desde `apps/web/public/demo/`. Incluyen trabajos (uno en borrador), clientes en distintos estados, conversaciones de chat y correo, y publicaciones en redes con estados _publicado_, _error_ y _pendiente_. **No cargues el seed en producción.**
 

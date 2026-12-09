@@ -28,12 +28,12 @@ export default async function HomePage({ searchParams }: Props) {
     <>
       <section className="container-koma pb-10 pt-14 sm:pt-20">
         <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] sm:text-5xl">
-          Encuentra profesionales cerca de ti y{' '}
-          <span className="text-koma-pink-text">mira su trabajo</span>.
+          Encuentra ilustradores y artesanos cerca de ti y{' '}
+          <span className="text-koma-pink-text">mira su obra</span>.
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-koma-ink-muted">
-          Reformas, carpintería, interiorismo y mucho más. Ve sus trabajos reales y escríbeles
-          directamente.
+          Ilustración, cerámica, joyería, carpintería artesanal y mucho más. Ve sus obras reales y
+          encárgales la tuya.
         </p>
 
         <form
@@ -51,7 +51,7 @@ export default async function HomePage({ searchParams }: Props) {
               name="q"
               type="search"
               defaultValue={filters.q}
-              placeholder="Ej.: cocina, carpintero, Valencia…"
+              placeholder="Ej.: retrato, cerámica, Valencia…"
               className="mt-1 block w-full rounded-full border-2 border-koma-line bg-white px-5 py-3 focus:border-koma-pink-text focus:outline-none"
             />
           </div>
@@ -104,10 +104,10 @@ export default async function HomePage({ searchParams }: Props) {
       >
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="profesionales-title" className="text-2xl font-bold">
-            {hasFilters ? 'Resultados' : 'Profesionales'}
+            {hasFilters ? 'Resultados' : 'Ilustradores y artesanos'}
           </h2>
           <p className="text-sm text-koma-ink-muted" aria-live="polite">
-            {result.total === 1 ? '1 profesional' : `${result.total} profesionales`}
+            {result.total === 1 ? '1 resultado' : `${result.total} resultados`}
             {hasFilters ? (
               <>
                 {' · '}

@@ -186,7 +186,7 @@ function BusinessWizard() {
             onChangeText={(v) => set('tagline', v)}
             error={errors.tagline}
             hint={`${(values.tagline ?? '').length}/140`}
-            placeholder="Interiorismo cálido para casas y locales"
+            placeholder="Ilustración por encargo y cerámica hecha a mano"
             maxLength={140}
           />
           <TextField

@@ -12,7 +12,7 @@ import { resolveImageUrl, createKomaClient } from '../src/supabase';
 describe('slugify', () => {
   it('quita tildes, eñes y símbolos', () => {
     expect(slugify('  Peluquería Ñandú & Cía. ')).toBe('peluqueria-nandu-cia');
-    expect(slugify('Cocina abierta en Ruzafa')).toBe('cocina-abierta-en-ruzafa');
+    expect(slugify('Retrato ilustrado de Luna')).toBe('retrato-ilustrado-de-luna');
   });
 });
 
@@ -20,7 +20,7 @@ describe('alta de negocio', () => {
   const valid = {
     name: 'Estudio Lumen',
     slug: 'estudio-lumen',
-    sector: 'Interiorismo',
+    sector: 'Ilustración',
     city: 'Valencia',
     contact_email: 'Hola@Lumen.es ',
   };

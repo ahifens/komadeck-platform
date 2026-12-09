@@ -182,7 +182,7 @@ describe('email-send', () => {
     conversation: {
       id: 'conv1',
       business_id: 'b1',
-      subject: 'Reforma de cocina',
+      subject: 'Encargo de retrato',
       reply_token: 'a'.repeat(32),
       channel: 'email',
     },
@@ -219,7 +219,7 @@ describe('email-send', () => {
         from: 'Estudio Lumen vía KomaDeck <onboarding@resend.dev>',
         to: 'marta@example.com',
         replyTo: 'hola@lumen.es',
-        subject: 'Re: Reforma de cocina',
+        subject: 'Re: Encargo de retrato',
         headers: { 'In-Reply-To': '<prev@mail>', References: '<prev@mail>' },
       }),
     );

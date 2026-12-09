@@ -3,7 +3,7 @@ import { env } from './env';
 
 export const SITE_NAME = 'KomaDeck';
 export const SITE_DESCRIPTION =
-  'Encuentra profesionales y pequeños negocios cerca de ti, mira sus trabajos y contacta con ellos directamente.';
+  'Encuentra ilustradores y artesanos cerca de ti, mira sus obras y encárgales la tuya directamente.';
 
 export function truncate(text: string | null | undefined, max = 160): string {
   const t = (text ?? '').replace(/\s+/g, ' ').trim();

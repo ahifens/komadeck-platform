@@ -36,7 +36,7 @@ Presentación de **unos 12 minutos** con los datos de demostración. Cada bloque
 
 ### 1. El problema (1 min)
 
-**Dices:** «Un fontanero, una peluquera o un carpintero hacen trabajos increíbles, pero no tienen tiempo de mantener una web, contestar en tres sitios distintos y publicar en redes. KomaDeck lo junta todo: una **app** para el profesional y una **web** para sus clientes, sincronizadas en tiempo real.»
+**Dices:** «Una ilustradora, un ceramista o un carpintero artesano crean obras increíbles, pero no tienen tiempo de mantener una web, contestar encargos en tres sitios distintos y publicar en redes. KomaDeck lo junta todo: una **app** para el artista o artesano y una **web** para sus clientes, sincronizadas en tiempo real.»
 
 ### 2. La web pública (2 min)
 
@@ -44,7 +44,7 @@ Presentación de **unos 12 minutos** con los datos de demostración. Cada bloque
 
 1. Abre el **directorio**. Escribe `carpinteria` **sin tilde** → aparece _Taller Roble_.
 2. Quita el filtro y entra en **Estudio Lumen**.
-3. Abre un trabajo → **lightbox** → pasa fotos con **← →** del teclado → **Esc**.
+3. Abre una obra → **lightbox** → pasa fotos con **← →** del teclado → **Esc**.
 
 **Dices:** «La web está pensada para que mande el trabajo, no el diseño: mucho blanco y las fotos delante. Carga muy rápido porque cada página se genera una vez y se guarda en caché. Además tiene SEO: cada negocio y cada trabajo tiene su título, su descripción y su imagen para compartir.»
 
@@ -84,7 +84,7 @@ KOMADECK_FIXTURES=1 pnpm --filter @komadeck/web dev
 
 **Haces:**
 
-1. En la web, pulsa **Chatear**, pon nombre y email, acepta la privacidad y escribe «¿Hacéis baños pequeños?».
+1. En la web, pulsa **Chatear**, pon nombre y email, acepta la privacidad y escribe «¿Aceptas encargos de retratos?».
 2. En el móvil llega el aviso. Responde desde la app.
 3. **Enseña la web:** la respuesta aparece **sin recargar**.
 4. Recarga la página de la web y vuelve a abrir el chat: **la conversación sigue ahí**.

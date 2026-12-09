@@ -48,16 +48,16 @@ export const socialStatusLabels: Record<SocialStatus, string> = {
 
 /** Sectores sugeridos en el alta (el campo es libre). */
 export const suggestedSectors = [
-  'Fotografía',
-  'Interiorismo',
-  'Reformas',
-  'Carpintería',
-  'Diseño gráfico',
-  'Peluquería y estética',
-  'Tatuaje',
-  'Jardinería',
-  'Arquitectura',
   'Ilustración',
+  'Cerámica',
+  'Joyería',
+  'Carpintería',
+  'Encuadernación',
+  'Textil y bordado',
+  'Marroquinería',
+  'Vidrio',
+  'Grabado y estampación',
+  'Tatuaje',
   'Otro',
 ] as const;
 

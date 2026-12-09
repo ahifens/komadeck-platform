@@ -9,7 +9,7 @@ export default function NotFound() {
         Puede que el enlace esté mal o que el negocio ya no esté publicado.
       </p>
       <ButtonLink href="/" variant="primary" className="mt-8">
-        Ver profesionales
+        Ver el directorio
       </ButtonLink>
     </section>
   );
